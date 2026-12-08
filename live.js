@@ -31,7 +31,7 @@ var SEND=function(){var U=window.__U,K=window.__K,att=0;
      body:JSON.stringify({ref:ref,name:$("name").value.trim(),email:$("email").value.trim(),phone:$("phone").value.trim(),services:namesB().join(", "),slot_date:d,slot_min:time,duration:dur(),total:cost(),paid:due(),plan:payMode,notes:note+(extra?(note?"\n":"")+extra:""),method:"opay",proof_path:rpath})})
     .then(function(res){return res.json().catch(function(){return{}}).then(function(j){return res.ok?{ok:true}:{ok:false,error:(j&&j.error)||bad}})})})})
   .catch(function(){return{ok:false,error:bad}})}};
-var FILES=["/js/site.js","/js/map.js","/js/motion.js","/js/nav.js"];
+var FILES=["/js/site.js","/js/map.js","/js/motion.js","/js/nav.js","/js/qr.js"];
 var code=Promise.all(FILES.map(function(f){return fetch(f).then(function(r){if(!r.ok)throw 0;return r.text()})}));
 Promise.all([Promise.race([load,wait]),code]).then(function(a){var R=a[0],js=a[1];
  window.__R=R;
