@@ -122,7 +122,7 @@ label{display:block;font-weight:500;font-size:.88rem;margin:0 0 10px}
 .empty{padding:18px 16px;color:var(--mute);font-size:.9rem}
 .qa{display:grid;gap:8px}
 .qa button{text-align:left}
-.tr{display:grid;grid-template-columns:1.2fr 1.1fr 1.5fr 1fr auto;gap:14px;padding:14px 16px;align-items:start;border-bottom:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1fr) auto;gap:14px;padding:14px 16px;align-items:start;border-bottom:1px solid var(--line)}
 .tr.th{padding:10px 16px;background:var(--bg);color:var(--mute);font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;align-items:center}
 .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:14px 0}
@@ -138,11 +138,13 @@ label{display:block;font-weight:500;font-size:.88rem;margin:0 0 10px}
  .topbar .logo{height:34px;width:auto}
  .content{padding:20px 16px 90px}
  .cols{grid-template-columns:1fr}
- .tr{grid-template-columns:1fr;gap:6px}
+ .tr{grid-template-columns:minmax(0,1fr);gap:6px}
  .tr.th{display:none}
  .acts{justify-content:flex-start;margin-top:4px}
 }
 @media (prefers-reduced-motion:reduce){#side{transition:none}}
+.tr>div{min-width:0;overflow-wrap:anywhere}
+.card,.card.flush{max-width:100%}
 </style>
 </head>
 <body>
@@ -275,7 +277,7 @@ function vBookings(){var m=$("main");m.innerHTML='<div class="row sp" style="ali
   l.innerHTML='<div class="tr th"><span>Client</span><span>Date &amp; time</span><span>Services</span><span>Payment</span><span></span></div>'+r.data.map(function(b){var d=b.total-b.paid,x=(b.status==="cancelled"||b.status==="declined"),pd=b.status==="pending",ex=pd&&(Date.now()-new Date(b.created_at).getTime())>864e5;
    return '<div class="tr"><div><b>'+esc(b.name)+'</b><div class="mute">'+esc(b.phone)+'</div><div class="mute">Ref '+esc(b.ref)+'</div></div>'+
    '<div>'+fmtD(b.slot_date)+'<div class="mute">'+fmtT(b.slot_min)+' – '+fmtT(b.slot_min+b.duration)+'</div></div>'+
-   '<div>'+esc(b.services)+(b.notes?'<div class="mute">Notes: '+esc(b.notes)+'</div>':'')+'</div>'+
+   '<div>'+esc(b.services)+(b.notes?'<div class="mute">Notes: '+notesHTML(b.notes)+'</div>':'')+'</div>'+
    '<div>'+money(b.paid)+' <span class="mute">of '+money(b.total)+'</span>'+(d>0&&!x?'<div><span class="pill warn">Balance '+money(d)+'</span></div>':'')+(b.proof_path?'<div class="pr" data-pr="'+esc(b.proof_path)+'"><span class="mute">Loading receipt…</span></div>':(pd?'<div class="mute">No receipt attached</div>':''))+'</div>'+
    '<div class="acts"><span class="pill'+(x?" x":(pd?" warn":""))+'">'+esc(pd?(ex?"hold expired":"awaiting payment"):b.status==="declined"?"payment not confirmed":b.status)+'</span><a class="btn sm ghost" href="https://wa.me/'+phoneWa(b.phone)+'" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm ghost" href="mailto:'+esc(b.email)+'">Email</a>'+(x?'':(pd?'<button class="sm" data-p="'+b.id+'" data-d="confirm">Confirm payment</button><button class="sm red" data-p="'+b.id+'" data-d="decline">Not received</button>':'')+(b.slot_date>=today?'<button class="sm ghost" data-r="'+b.id+'">Reschedule</button>':'')+(pd?'':'<button class="sm red" data-c="'+b.id+'">Cancel</button>'))+'</div></div>'}).join("");
   [].forEach.call(l.querySelectorAll("[data-c]"),function(btn){btn.onclick=function(){var bk=r.data.filter(function(x){return String(x.id)===btn.dataset.c})[0];if(bk)cancelDlg(bk)}});
@@ -334,6 +336,7 @@ function payDlg(bk,dec){
    d.remove();var em=res.data&&res.data.emailed;
    say((yes?"Payment confirmed ✓":"Marked not received ✓")+(notify?(em?" and she was emailed":" (email not sent: email sending isn’t switched on yet)"):""));vBookings()})}
  $("pyY").onclick=function(){go(true)};if(!yes)$("pyN").onclick=function(){go(false)}}
+function notesHTML(n){var k=0;return esc(n).replace(/https?:\/\/[^\s<]+/g,function(u){k++;return'<a href="'+u+'" target="_blank" rel="noopener">Photo '+k+'</a>'}).replace(/\n/g,'<br>')}
 function bookingBadge(){SB.from("bookings").select("id",{count:"exact",head:true}).eq("status","pending").then(function(r){var b=$("tabs").querySelector('[data-t="bookings"]');if(!b)return;var o=b.querySelector(".nbadge");if(o)o.remove();var n=r&&r.count||0;if(n){var x=document.createElement("span");x.className="pill warn nbadge";x.textContent=n;x.style.marginLeft="auto";b.appendChild(x)}})}
 /* scan a receipt QR code, or type the receipt number */
 function loadJsQR(){return window.jsQR?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
