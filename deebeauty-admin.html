@@ -427,10 +427,24 @@ function vPayment(){cfg.opay=Object.assign({bank:"OPay",number:"",name:""},cfg.o
  $("main").innerHTML='<h2>Payment</h2><p class="mute">Clients pay by bank transfer to this account, then upload their receipt on the website. You confirm each payment under Bookings, and the client gets an email either way.</p><div class="card"><label>Bank'+inp("opay.bank",cfg.opay.bank,"s")+'</label><label>Account number'+inp("opay.number",cfg.opay.number,"s","e.g. 8012345678")+'</label><label>Account name'+inp("opay.name",cfg.opay.name,"s","Name on the account")+'</label><p class="mute" style="margin-bottom:0">Clients see this on the website with a Copy button. Check it twice, then press Save changes.</p></div>'+saveBar();bindSave()}
 /* prices */
 function vPrices(){var m=$("main"),h='<h2>Prices</h2><p class="mute">How long each service takes is set under Days &amp; hours.</p><h3>Nail sets</h3>';cfg.nails.toes=cfg.nails.toes||[["Plain gel toes",30,3000],["Plain acrylic toes",45,5000]];
- cfg.nails.types.forEach(function(t,i){h+='<div class="card"><b>'+esc(t.n)+'</b><div class="g" style="margin-top:8px">';
-  ["short","medium","long"].forEach(function(k){h+='<label>'+k+' price (₦)'+inp("nails.types."+i+".p."+k,t.p[k])+'</label>'});h+='</div></div>'});
+ h+='<div id="nt"></div><button class="ghost sm" id="ntAdd">+ Add nail type</button>';
  h+='<h3>Toes</h3><p class="mute">Plain toes. Clients see a note that extra design costs extra.</p>';cfg.nails.toes.forEach(function(a,i){h+='<div class="card"><div class="g"><label>'+esc(a[0])+' price (₦)'+inp("nails.toes."+i+".2",a[2])+'</label></div></div>'});h+='<h3>Nail add-ons</h3><div id="na"></div><button class="ghost sm" id="naAdd">+ Add nail add-on</button><h3>Lash services</h3><p class="mute">Tick “add-on” for things that go on top of a lash set.</p><div id="la"></div><button class="ghost sm" id="laAdd">+ Add lash service</button>'+saveBar();
  m.innerHTML=h;bindSave();
+ function types(){var T=cfg.nails.types;$("nt").innerHTML=T.map(function(t,i){t.p=t.p||{};t.t=t.t||{};
+  return'<div class="card"><div class="row sp" style="margin-bottom:8px">'+(t.custom?'<span style="flex:1">'+inp("nails.types."+i+".n",t.n,"s","Type name, e.g. Polygel")+'</span>':'<b>'+esc(t.n)+'</b>')+(t.custom?'<button class="sm red" data-td="'+i+'">Remove</button>':'')+'</div>'+
+   '<div class="g">'+NLEN.map(function(k){return'<label>'+lenName(k)+' price (₦)<input type="number" min="0" inputmode="numeric" data-tp="'+i+'.'+k+'" value="'+(t.p[k]?esc(t.p[k]):"")+'" placeholder="e.g. 5000"></label>'}).join("")+'</div>'+
+   '<div class="g" style="margin-top:10px">'+NLEN.map(function(k){return'<label>'+lenName(k)+' time (min)<input type="number" min="15" step="15" inputmode="numeric" data-tt="'+i+'.'+k+'" value="'+(t.t[k]?esc(t.t[k]):"")+'" placeholder="e.g. 90"></label>'}).join("")+'</div>'+
+   (t.custom?'<label style="margin-top:10px">Short description (optional)'+inp("nails.types."+i+".d",t.d||"","s","e.g. Strong and lightweight")+'</label><div class="row" style="margin-top:10px;gap:10px;align-items:center">'+(t.img?'<img src="'+esc(t.img)+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px">':'')+'<label class="ghost sm" style="cursor:pointer">'+(t.img?"Change photo":"Add photo (optional)")+'<input type="file" accept="image/*" data-tph="'+i+'" hidden></label>'+(t.img?'<button class="ghost sm" data-tpx="'+i+'">Remove photo</button>':'')+'</div>':'')+'</div>'}).join("");
+  var Q=function(s){return[].slice.call($("nt").querySelectorAll(s))};
+  Q("[data-tp]").forEach(function(c){c.oninput=function(){var p=c.dataset.tp.split(".");T[+p[0]].p[p[1]]=c.value===""?"":+c.value}});
+  Q("[data-tt]").forEach(function(c){c.oninput=function(){var p=c.dataset.tt.split(".");T[+p[0]].t[p[1]]=c.value===""?"":+c.value}});
+  Q("[data-td]").forEach(function(b){b.onclick=function(){if(!b.__ok){askOK(b,"Remove this nail type?","It disappears from the website once you press Save changes.","Remove");return}T.splice(+b.dataset.td,1);types()}});
+  Q("[data-tpx]").forEach(function(b){b.onclick=function(){T[+b.dataset.tpx].img="";types()}});
+  Q("[data-tph]").forEach(function(c){c.onchange=async function(){var f=c.files[0];if(!f)return;if(f.size>8*1048576){say("That photo is over 8MB",1);return}var t=T[+c.dataset.tph],path="nailtype-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+(f.name.split(".").pop()||"jpg").toLowerCase();
+   if(DEMO){t.img=URL.createObjectURL(f);types();return}
+   var up=await SB.storage.from("gallery").upload(path,f,{contentType:f.type,cacheControl:"31536000"});if(up.error){say("Upload failed: "+up.error.message,1);return}t.img=SB.storage.from("gallery").getPublicUrl(path).data.publicUrl;say("Photo added. Press Save changes");types()}})}
+ $("ntAdd").onclick=function(){var f=cfg.nails.types[0]||{},t={};NLEN.forEach(function(k){t[k]=(f.t&&f.t[k])||60});cfg.nails.types.push({n:"",custom:true,d:"",img:"",p:{short:"",medium:"",long:""},t:t});types();var all=$("nt").querySelectorAll('[data-p$=".n"]');if(all.length)all[all.length-1].focus()};
+ var sv0=$("sv").onclick;$("sv").onclick=function(){var seen={},bad="";cfg.nails.types.forEach(function(t){var nm=String(t.n||"").trim();if(!bad&&!nm)bad="Give every nail type a name.";else if(!bad&&seen[nm.toLowerCase()])bad="Two nail types are both called "+nm+".";seen[nm.toLowerCase()]=1;t.n=nm;NLEN.forEach(function(k){if(!bad&&!(+t.p[k]>0))bad=(nm||"New type")+": add a "+lenName(k).toLowerCase()+" price."})});if(bad){say(bad,1);return}sv0.call(this)};
  function nails(){$("na").innerHTML=cfg.nails.addons.map(function(a,i){return '<div class="card"><div class="g"><label>Name'+inp("nails.addons."+i+".0",a[0],"s")+'</label><label>Price (₦)'+inp("nails.addons."+i+".2",a[2])+'</label><button class="sm red" data-d="'+i+'">Remove</button></div></div>'}).join("");
   [].forEach.call($("na").querySelectorAll("[data-d]"),function(b){b.onclick=function(){cfg.nails.addons.splice(+b.dataset.d,1);nails()}})}
  function lashes(){$("la").innerHTML=cfg.lashes.map(function(a,i){return '<div class="card"><div class="g"><label>Name'+inp("lashes."+i+".0",a[0],"s")+'</label><label>Price (₦)'+inp("lashes."+i+".2",a[2])+'</label><label class="row">Add-on <input type="checkbox" data-k="'+i+'" '+(a[4]?"checked":"")+'></label><button class="sm red" data-d="'+i+'">Remove</button></div><div class="row" style="margin-top:10px;gap:10px;align-items:center">'+((cfg.lashImg||{})[a[3]]?'<img src="'+esc(cfg.lashImg[a[3]])+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px">':'')+'<label class="ghost sm" style="cursor:pointer">'+((cfg.lashImg||{})[a[3]]?'Change photo':'Add photo')+'<input type="file" accept="image/*" data-ph="'+i+'" hidden></label>'+((cfg.lashImg||{})[a[3]]?'<button class="ghost sm" data-px="'+i+'">Remove photo</button>':'')+'</div></div>'}).join("");
@@ -440,7 +454,7 @@ function vPrices(){var m=$("main"),h='<h2>Prices</h2><p class="mute">How long ea
   [].forEach.call($("la").querySelectorAll("[data-d]"),function(b){b.onclick=function(){cfg.lashes.splice(+b.dataset.d,1);lashes()}})}
  $("naAdd").onclick=function(){cfg.nails.addons.push(["New add-on",15,3000]);nails()};
  $("laAdd").onclick=function(){cfg.lashes.push(["New service",60,5000,"svc"+Date.now()]);lashes()};
- nails();lashes()}
+ types();nails();lashes()}
 
 /* days & hours */
 function vHours(){var h='<h2>Working days & hours</h2>';
@@ -459,6 +473,7 @@ function startTimes(){var b=$("stc");if(!b)return;
 
 /* discount rules */
 function ensureDiscounts(){if(!Array.isArray(cfg.discounts))cfg.discounts=[];cfg.discounts=cfg.discounts.filter(function(r){return r&&(r.target==="prices"||r.target==="bundle")});cfg.discounts.forEach(function(r){if(r.target==="prices"){r.list=r.list||{};if(r.nails==null)r.nails=true;if(r.lashes==null)r.lashes=true}else r.mode="price"})}
+var NLEN=["short","medium","long"];
 var LENL={short:"Short",medium:"Medium",long:"Long",xl:"XL"};
 function lenName(k){return LENL[k]||(k.charAt(0).toUpperCase()+k.slice(1))}
 /* every service that can get a discount price, grouped like her price list */
