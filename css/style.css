@@ -957,14 +957,11 @@ html.ofr-lock{overflow:hidden}
 .okv-hint{margin:8px 0 0;font-size:.88rem;color:#6b5a60;text-align:center}
 .okv-act .btn:disabled{opacity:.55;cursor:wait}
 
-/* discount code box (checkout) */
-.dc{display:grid;gap:6px}
-.dc>label{display:block}
-.dc small{opacity:.65;font-weight:400}
-.dc-r{display:flex;gap:8px}
-.dc-r input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.06em}
-.dc-r button{flex:none;padding:0 18px;border-radius:12px;border:1.5px solid var(--pink2);background:none;color:var(--pink2);font:inherit;font-weight:600;cursor:pointer}
-.dc-r button:hover{background:var(--pink2);color:#2a1620}
-.dc-r button:disabled{opacity:.5;cursor:default}
-.dc-m{margin:0;font-size:.86rem;line-height:1.4}
-.dc-m.ok{color:#a8e6c1}.dc-m.bad{color:#ffb3b3}
+/* discount code box */
+.code{margin:0 0 14px}
+.code label{display:block;font-weight:600;margin-bottom:6px}.code label small{font-weight:400;opacity:.7}
+.code-r{display:flex;gap:8px}
+.code-r input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}
+.code-b{border:0;border-radius:99px;background:var(--rose);color:#fff;padding:0 20px;font:600 .9rem Jost,sans-serif;cursor:pointer;min-height:46px}
+.code-b:disabled{opacity:.6}
+.code-m{min-height:1.2em;margin:6px 0 0;font-size:.88rem}.code-m.ok{color:#2e8b57}.code-m.bad{color:#c0392b}
