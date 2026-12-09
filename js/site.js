@@ -30,6 +30,7 @@ var LASHIMG={ // reference photo for each lash service. Paste a file path or dat
 LASHIMG.cateye=LASHIMG["hybrid-cateye"];LASHIMG.wispy=LASHIMG["hybrid-wispy"];LASHIMG.bottom=LASHIMG["hybrid-bottom"];LASHIMG["volume-cateye"]=LASHIMG["volume-wispy"];
 var DISC=[]; // empty on purpose: if the live settings can't be loaded, no discount is shown. The dashboard Discounts page fills this list // discount rules (the dashboard replaces these). target: "nails" or "lashes". scope: "all", a nail type name (Gel, Acrylic) or a lash set key (classic, hybrid, volume). price: fixed price, only used when lower than the normal one. on:false switches a rule off
 var NAILS={ // edit nail prices, durations and photos here. Photos: file path or data URI; empty shows a drawing
+ flat:[], // other nail services [name,minutes,price], e.g. overlay, refill
  inspoMin:1, // inspo photos required for a nail booking (0 = optional, max is always 2)
  types:[{n:"Gel",d:"Soft, flexible and glossy",img:"/images/site-15.jpg",p:{short:5000,medium:7000,long:10000},t:{short:60,medium:75,long:90}},
         {n:"Acrylic",d:"Strong, sculpted and long-lasting",img:"/images/site-16.jpg",p:{short:8000,medium:10000,long:15000},t:{short:90,medium:105,long:120}}],
@@ -79,7 +80,7 @@ var GALLERY=[
 ]; // bundled photos; photos uploaded in the admin are added in front of these and never replace them
 /* ======================== */
 /* discount rules. mode: "price" (fixed price), "percent", "off" (₦ off) or "list" (own price per service). A rule never raises a price; the lowest result wins */
-function dRules(t){var T=new Date(Date.now()+36e5).toISOString().slice(0,10);return DISC.filter(function(r){return r&&r.on&&r.target===t&&(!r.until||String(r.until)>=T)&&(!r.from||String(r.from)<=T)})}
+function dRules(t){var T=new Date(Date.now()+36e5).toISOString().slice(0,10);return DISC.filter(function(r){return r&&r.on&&(r.target===t||(r.target==="prices"&&r[t]))&&(!r.until||String(r.until)>=T)&&(!r.from||String(r.from)<=T)})}
 function rv(r,normal,key,len){var m=r.mode||"price",p=null;
  if(m==="percent"){var c=+r.pct;if(c>0&&c<100)p=Math.round(normal*(100-c)/100)}
  else if(m==="off"){var o=+r.off;if(o>0)p=Math.max(0,normal-o)}
@@ -90,8 +91,9 @@ function rShow(r){var m=r.mode||"price";return m==="percent"?(+r.pct)+"% off":m=
 function rLine(r,subj){var m=r.mode||"price",v=rShow(r),vb=/^All /.test(subj)?"are":"is";return esc(r.text||(m==="list"?"New prices on "+subj.charAt(0).toLowerCase()+subj.slice(1):subj+" "+vb+(m==="price"?" just":"")))+(v?" <b>"+v+"</b>":"")}
 function nailRuleObj(ti,normal,lk){var T=NAILS.types[ti],best=null,o=null;dRules("nails").forEach(function(r){if(r.scope==="all"||r.scope===T.n){var p=rv(r,normal,T.n,lk);if(p!==null&&(best===null||p<best)){best=p;o=r}}});return o}
 function nailRule(ti,normal,lk){var T=NAILS.types[ti],best=null;dRules("nails").forEach(function(r){if(r.scope==="all"||r.scope===T.n){var p=rv(r,normal,T.n,lk);if(p!==null&&(best===null||p<best))best=p}});return best}
-function applyDisc(){SERVICES[0].items.forEach(function(it){if(it[4])return;var best=it[2],rl=null;dRules("lashes").forEach(function(r){if(r.scope==="all"||r.scope===it[3]){var p=rv(r,it[2],it[3]);if(p!==null&&p<best){best=p;rl=r}}});if(best<it[2]){it.was=it[2];it[2]=best;it.rule=rl}})}
+function applyDisc(){SERVICES[0].items.forEach(function(it){if(it[4]){if(it[2]>0){var ep=extraPrice("ladd:"+it[3],it[2],"lashes");if(ep!==null){it.was=it[2];it[2]=ep}}return}var best=it[2],rl=null;dRules("lashes").forEach(function(r){if(r.scope==="all"||r.scope===it[3]){var p=rv(r,it[2],it[3]);if(p!==null&&p<best){best=p;rl=r}}});if(best<it[2]){it.was=it[2];it[2]=best;it.rule=rl}})}
 applyDisc();
+function extraPrice(key,normal,t){var best=null;dRules(t||"nails").forEach(function(r){if(r.target!=="prices")return;var p=rv(r,normal,key);if(p!==null&&(best===null||p<best))best=p});return best}
 
 var $=function(i){return document.getElementById(i)};
 var sel={},day=null,time=null,paid=false;
@@ -112,7 +114,7 @@ SERVICES.forEach(function(g,gi){var box=$(gi?"svcN":"svcL"),mn=1e9,lastTy="";
   if(gi===0&&ty!==lastTy){var hh=document.createElement("h3");hh.className="grp";hh.textContent={s:"Lash sets",a:"Add-ons · on top of any lash set",o:"Other lash services"}[ty];box.appendChild(hh);lastTy=ty}
   b.type="button";b.className="svc";b.setAttribute("aria-pressed","false");
   var im=gi===0?'<span class="svc-im">'+(LASHIMG[it[3]]?'<img src="'+LASHIMG[it[3]]+'" alt="'+it[0]+' reference" loading="lazy">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13c3.2-4.2 15.8-4.2 19 0-3.2 4.2-15.8 4.2-19 0z"/><circle cx="12" cy="13" r="2.6"/><path d="M5 8.5 3.6 6.5M9 7l-.8-2.4M12 6.5V4M15 7l.8-2.4M19 8.5l1.4-2"/></svg>')+'</span>':"";
-  b.innerHTML=im+'<span class="n">'+it[0]+'<small>'+(it[4]?"Add-on":durText(CFG.dur.lash))+'</small></span><b>'+(it[4]?(it[2]?"+"+money(it[2]):"Free"):(it.was?'<s>'+money(it.was)+'</s>':'')+money(it[2]))+'</b><span class="tick">✓</span>';if(it[4])b.setAttribute("data-add",it[3]);
+  b.innerHTML=im+'<span class="n">'+it[0]+'<small>'+(it[4]?"Add-on":durText(CFG.dur.lash))+'</small></span><b>'+(it[4]?(it[2]?(it.was?"<s>+"+money(it.was)+"</s> ":"")+"+"+money(it[2]):"Free"):(it.was?'<s>'+money(it.was)+'</s>':'')+money(it[2]))+'</b><span class="tick">✓</span>';if(it[4])b.setAttribute("data-add",it[3]);
   b.onclick=function(){if(sel[k])delete sel[k];else sel[k]=it;b.setAttribute("aria-pressed",!!sel[k]);time=null;update()};box.appendChild(b)});
  $(gi?"cardN":"cardL").textContent=g.items.filter(function(x){return!x[4]}).length+" services · from "+money(mn)});
 dRules("lashes").forEach(function(r){if(!r.text)return;var hit=SERVICES[0].items.some(function(it){return!it[4]&&it.was!=null&&(r.scope==="all"||r.scope===it[3])&&rv(r,it.was,it[3])!==null});if(!hit)return;var pr=document.createElement("div");pr.className="nb-promo";pr.style.marginBottom="10px";pr.innerHTML='<span class="tag">Discount</span><span class="t">'+rLine(r,"Every lash set")+(ruleNote(r)?'<small style="display:block;font-size:.8rem;opacity:.8;margin-top:4px">'+esc(ruleNote(r))+'</small>':'')+'</span>';var bx=$("svcL");bx.insertBefore(pr,bx.firstChild)});bundleBanners($("svcL"));totalBanners($("svcL"));(function(){var bx=document.createElement("div");bx.id="bxL";bx.className="bx";bx.hidden=true;$("svcL").appendChild(bx)})();
@@ -501,7 +503,13 @@ function durText(r){var a=r?r[0]:durSum(0),b=r?r[1]:durSum(1);
  if(b<60)return a+"–"+b+" min";
  if(a>=60&&a%60===0&&b%60===0)return (a/60)+"–"+(b/60)+" hrs";
  return hm(a)+" – "+hm(b)}
-function cost(){var t=0;for(var k in sel)t+=sel[k][2];return t-extraCut()}
+var CODE=null;
+function regOf(e){return e.reg!=null?e.reg:(e.was!=null?e.was:e[2])}
+function regSub(){var t=0;for(var k in sel)t+=regOf(sel[k]);return t}
+function codeCut(){return CODE?Math.round(regSub()*CODE.pct/100):0}
+function plainCost(){var t=0;for(var k in sel)t+=sel[k][2];return t-extraCut()}
+function cost(){return CODE?regSub()-codeCut():plainCost()}
+window.codeNote=function(){return CODE&&codeCut()>0?"Discount code: "+CODE.code+" (-\u20a6"+codeCut().toLocaleString("en")+")":""};
 /* bundle offer: one lash set + one nail set together at a fixed price (never more than the sets cost separately) */
 function bIsP(r){return!r.mode||r.mode==="price"}
 function bv(r){var m=r.mode||"price";return m==="percent"?(+r.pct)+"% off":m==="off"?money(+r.off)+" off":money(+r.price)}
@@ -525,10 +533,10 @@ function freeCut(){var c=0;for(var k in sel){var it=sel[k];if(k.charAt(0)==="0"&
 function bundleSetCut(){var r=bundleRule(),s=bundleSets();if(!r||!s)return 0;var sum=s[0][2]+s[1][2],p=bundleP(r,sum);return p!==null&&p<sum?sum-p:0}
 function extraCut(){return bundleSetCut()+freeCut()+totalCut()}
 function bundleCut(){return bundleSetCut()+freeCut()}
-function namesB(){var a=names(),r=bundleRule(),sc=bundleSetCut(),fc=freeCut();if(r&&bundleSets()&&sc+fc>0)a.push((bIsP(r)?"Bundle price ":"Bundle ")+bv(r)+" (saves "+money(sc+fc)+")");else if(fc>0)a.push("Add-ons included free (saves "+money(fc)+")");var tr=totalRule(subAfter());if(tr&&tr.cut>0)a.push((tr.r.text||"Discount")+" (saves "+money(tr.cut)+")");return a}
+function namesB(){if(CODE){var a0=names();if(codeCut()>0)a0.push("Code "+CODE.code+" ("+CODE.pct+"% off regular prices, saves "+money(codeCut())+")");return a0}var a=names(),r=bundleRule(),sc=bundleSetCut(),fc=freeCut();if(r&&bundleSets()&&sc+fc>0)a.push((bIsP(r)?"Bundle price ":"Bundle ")+bv(r)+" (saves "+money(sc+fc)+")");else if(fc>0)a.push("Add-ons included free (saves "+money(fc)+")");var tr=totalRule(subAfter());if(tr&&tr.cut>0)a.push((tr.r.text||"Discount")+" (saves "+money(tr.cut)+")");return a}
 function addonPrice(key){var it=SERVICES[0].items.filter(function(x){return x[3]===key})[0];return it?it[2]:0}
 function bundleSync(){var r=bundleRule(),b=!!(r&&bundleSets()),nr=window.__nr,nFree=freeNailAddons(),
-  nBlock=b?(!r.freeNails&&!r.addons):!!(nr&&!nr.freeNails&&!nr.addons),was=[!!window.__nblk,!!window.__nfree];
+  nBlock=b?(!r.freeNails&&!r.addons):!!(nr&&nr.target!=="prices"&&!nr.freeNails&&!nr.addons),was=[!!window.__nblk,!!window.__nfree];
  window.__nblk=nBlock;window.__nfree=nFree;window.__bundleOn=b;
  for(var k in sel){var it=sel[k];if(k.charAt(0)==="0"&&it[4]&&b&&!r.addons&&it[2]>0&&!freeLashKey(it[3]))delete sel[k];else if(it[3]==="nailadd"&&nBlock)delete sel[k]}
  [].forEach.call(document.querySelectorAll("[data-add]"),function(btn){var key=btn.getAttribute("data-add"),free=freeLashKey(key),blk=!!(b&&!r.addons&&!free&&addonPrice(key)>0),pb=btn.querySelector("b");btn.disabled=blk;
@@ -573,7 +581,7 @@ function slots(){var box=$("slots");box.innerHTML="";var D=dur();
   b.onclick=function(){time=m;slots();update()};box.appendChild(b)})(m,i++)}
  $("slotHint").textContent=any?"Pick a start time. Please allow "+durText()+" for your appointment.":"No start time fits these services on this day. Try another day, or split them into two bookings."}
 
-function update(){bundleSync();bundlePrompts();slots();refreshThumbs();inspoLabel();var n=names().length,v=document.body.getAttribute("data-view");
+function update(){bundleSync();if(window.codeRefresh)codeRefresh();bundlePrompts();slots();refreshThumbs();inspoLabel();var n=names().length,v=document.body.getAttribute("data-view");
  $("tS").textContent=n?namesB().join(", "):"None selected";
  $("tW").textContent=day&&time!==null?day.toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric"})+", "+fmtT(time):"Pick a day and time";
  $("tT").textContent=n?money(cost()):"";$("tD").textContent=n?money(due()):"";$("tB").textContent=n?(cost()-due()?money(cost()-due()):"₦0 · paid in full"):"";
@@ -656,7 +664,7 @@ function openPay(ref,amt){
   window.submitBooking(ref,file).then(function(r){
    if(r&&r.ok){close();showPending(ref)}
    else{$("pkW").hidden=true;$("pkF").hidden=false;msg.textContent=(r&&r.error)||"We couldn’t save your booking. Please try again or message Dee on WhatsApp."}})}}
-function resetBooking(){addonSkip=false;if(window.nbReset)nbReset();sel={};day=null;time=null;payMode="dep";
+function resetBooking(){if(window.codeReset)codeReset();addonSkip=false;if(window.nbReset)nbReset();sel={};day=null;time=null;payMode="dep";
  [].forEach.call(document.querySelectorAll(".svc"),function(b){b.setAttribute("aria-pressed","false")});
  [].forEach.call(document.querySelectorAll(".pm-b"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-m")==="dep")});
  $("bkForm").reset();["inspo1","inspo2","inspo3","inspo4"].forEach(function(i){$(i).dispatchEvent(new Event("change"))});calRender();update()}
@@ -704,7 +712,8 @@ function rcFile(R){return(document.fonts&&document.fonts.load?Promise.all([docum
  return new Promise(function(res){c.toBlob(function(b){res(new File([b],"DeeBeauty-receipt-"+R.ref+".png",{type:"image/png"}))},"image/png")})})}
 function showPending(ref){
  var nm=$("name").value.trim(),em=$("email").value.trim(),ph=$("phone").value.trim(),nt=$("note").value.trim(),tot=cost(),pd=due(),bal=tot-pd,full=payMode==="full",first=nm.split(/\s+/)[0],lash=false,nail=false,rows="",rr=[],o=$("okv");
- for(var k in sel){if(k.charAt(0)==="0")lash=true;else nail=true;rows+='<div class="rc-r"><span>'+esc(sel[k][0])+'</span><i></i><b>'+(sel[k][2]?money(sel[k][2]):"Free")+'</b></div>';rr.push([sel[k][0],sel[k][2]?money(sel[k][2]):"Free"])}
+ for(var k in sel){if(k.charAt(0)==="0")lash=true;else nail=true;var pv=CODE?regOf(sel[k]):sel[k][2];rows+='<div class="rc-r"><span>'+esc(sel[k][0])+'</span><i></i><b>'+(pv?money(pv):"Free")+'</b></div>';rr.push([sel[k][0],pv?money(pv):"Free"])}
+ if(CODE&&codeCut()>0){rows+='<div class="rc-r"><span>Code '+esc(CODE.code)+' ('+CODE.pct+'% off)</span><i></i><b>-'+money(codeCut())+'</b></div>';rr.push(["Code "+CODE.code+" ("+CODE.pct+"% off)","-"+money(codeCut())])}
  var when=day.toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · "+fmtT(time)+" (allow "+durText()+")",
  paidOn=new Date().toLocaleString("en-GB",{timeZone:"Africa/Lagos",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}),
  method=((CFG.opay&&CFG.opay.bank)||"OPay")+" transfer",tips=[];
@@ -744,11 +753,12 @@ function showPending(ref){
 (function(){
  var box=$("svcN"),st={t:null,s:null,l:null},N=NAILS,dOn=false,steps=[],gs=[];box.className="nb";
  var SH=["M10 56V12Q10 8 14 8H26Q30 8 30 12V56Z","M10 56V26Q10 6 20 4Q30 6 30 26V56Z","M12 56V30Q14 14 20 3Q26 14 28 30V56Z","M10 56V22L15 6H25L30 22V56Z"],
-  LN=["M12 56V36Q12 32 16 32H24Q28 32 28 36V56Z","M12 56V24Q12 20 16 20H24Q28 20 28 24V56Z","M12 56V10Q12 6 16 6H24Q28 6 28 10V56Z"],
+  LN=["M12 56V36Q12 32 16 32H24Q28 32 28 36V56Z","M12 56V24Q12 20 16 20H24Q28 20 28 24V56Z","M12 56V10Q12 6 16 6H24Q28 6 28 10V56Z","M12 56V4Q12 1 16 1H24Q28 1 28 4V56Z"],
   TP=["M20 4C20 4 8 20 8 34a12 12 0 0 0 24 0C32 20 20 4 20 4z","M20 4L34 24 20 56 6 24Z"];
  function sv(d){return '<svg viewBox="0 0 40 60" aria-hidden="true"><path d="'+d+'"/></svg>'}
  function price(t,l){var w=was(t,l),d=nailRule(t,w,N.lengths[l].k);return d===null?w:d}
  function was(t,l){return N.types[t].p[N.lengths[l].k]}
+ function offered(t,l){return +N.types[t].p[N.lengths[l].k]>0}
  dRules("nails").filter(function(r){return N.types.some(function(T){return(r.scope==="all"||r.scope===T.n)&&N.lengths.some(function(L){return rv(r,T.p[L.k],T.n,L.k)!==null})})}).forEach(function(r){var pr=document.createElement("div");pr.className="nb-promo";pr.style.marginBottom="10px";
   pr.innerHTML='<span class="tag">Discount</span><span class="t">'+rLine(r,r.scope==="all"?"Every nail set":"All "+r.scope+" sets")+(ruleNote(r)?'<small style="display:block;font-size:.8rem;opacity:.8;margin-top:4px">'+esc(ruleNote(r))+'</small>':'')+'</span>';box.appendChild(pr)});bundleBanners(box);totalBanners(box);
  function mk(n,title,cls,list,svgs,pick){var d=document.createElement("div");d.className="nb-step";d.innerHTML='<h3 class="nb-h"><i>'+n+'</i><span>'+title+'</span></h3><div class="nb-g '+cls+'"></div>';box.appendChild(d);steps.push(d);
@@ -759,18 +769,23 @@ function showPending(ref){
   gs.push(bs);return d}
  mk(1,"Gel or acrylic?","c2",N.types,TP,function(i){st.t=i});
  mk(2,"Pick your shape","c4",N.shapes,SH,function(i){st.s=i;if(st.l!==null&&st.l<(N.shapes[i].minLen||0)){st.l=null;warn("nails","shortreset")}});
- mk(3,"Pick your length","c3",N.lengths,LN,function(i){st.l=i});
+ mk(3,"Pick your length",N.lengths.length>3?"c4":"c3",N.lengths,LN,function(i){st.l=i});
  var sm=document.createElement("div");sm.className="nb-sum";sm.hidden=true;box.appendChild(sm);var bxn=document.createElement("div");bxn.id="bxN";bxn.className="bx";bxn.hidden=true;box.appendChild(bxn);
  var a=document.createElement("div");a.className="nb-step";a.innerHTML='<h3 class="nb-h"><i>4</i><span>Add-ons &amp; toes <small>optional</small></span></h3><div class="nb-fin"><h4 class="nb-sub" style="margin-top:0">Finger nail add-ons</h4><p class="nb-note nb-finN" hidden>Add-ons aren’t available during the discount.</p><div class="svc-list"></div></div>';box.appendChild(a);steps.push(a);
  var fin=a.querySelector(".nb-fin"),finN=a.querySelector(".nb-finN"),ab=[];N.addons.forEach(function(x,i){var b=document.createElement("button");b.type="button";b.className="svc";b.setAttribute("data-nadd","1");b.setAttribute("aria-pressed","false");
-  b.innerHTML='<span class="n">'+x[0]+'<small>Add-on</small></span><b>+'+money(x[2])+'</b><span class="tick">✓</span>';
-  b.onclick=function(){var k="1-a"+i;if(sel[k])delete sel[k];else sel[k]=[x[0],x[1],x[2],"nailadd"];b.setAttribute("aria-pressed",!!sel[k]);time=null;update()};
+  var sp=extraPrice("nadd:"+i,x[2]),ap=sp===null?x[2]:sp;b.innerHTML='<span class="n">'+x[0]+'<small>Add-on</small></span><b>'+(sp!==null?'<s>+'+money(x[2])+'</s> ':'')+'+'+money(ap)+'</b><span class="tick">✓</span>';
+  b.onclick=function(){var k="1-a"+i;if(sel[k])delete sel[k];else{sel[k]=[x[0],x[1],ap,"nailadd"];sel[k].reg=x[2]}b.setAttribute("aria-pressed",!!sel[k]);time=null;update()};
   a.querySelector(".svc-list").appendChild(b);ab.push(b)});
- var tl=document.createElement("div");tl.className="nb-toes";tl.innerHTML='<h4 class="nb-sub">Toes</h4><p class="nb-note">Book toes on their own or with a hand set. Plain toes only, always at their normal price, no add-ons. Additional design attracts an additional fee.</p><div class="svc-list"></div>';a.appendChild(tl);var tb=[];
+ var tl=document.createElement("div");tl.className="nb-toes";tl.innerHTML='<h4 class="nb-sub">Toes</h4><p class="nb-note">Book toes on their own or with a hand set. Plain toes only, no add-ons. Additional design attracts an additional fee.</p><div class="svc-list"></div>';a.appendChild(tl);var tb=[];
  (N.toes||[]).forEach(function(x,i){var b=document.createElement("button");b.type="button";b.className="svc";b.setAttribute("aria-pressed","false");
-  b.innerHTML='<span class="n">'+x[0]+'<small>Toes · '+durText(CFG.dur.toes)+'</small></span><b>+'+money(x[2])+'</b><span class="tick">✓</span>';
-  b.onclick=function(){var k="1-t"+i,was=!!sel[k];(N.toes||[]).forEach(function(_,j){delete sel["1-t"+j]});tb.forEach(function(o){o.setAttribute("aria-pressed","false")});if(!was){sel[k]=[x[0],x[1],x[2],"nailtoes"];b.setAttribute("aria-pressed","true")}time=null;render();update()};
+  var sp=extraPrice("toes:"+i,x[2]),ap=sp===null?x[2]:sp;b.innerHTML='<span class="n">'+x[0]+'<small>Toes · '+durText(CFG.dur.toes)+'</small></span><b>'+(sp!==null?'<s>+'+money(x[2])+'</s> ':'')+'+'+money(ap)+'</b><span class="tick">✓</span>';
+  b.onclick=function(){var k="1-t"+i,was=!!sel[k];(N.toes||[]).forEach(function(_,j){delete sel["1-t"+j]});tb.forEach(function(o){o.setAttribute("aria-pressed","false")});if(!was){sel[k]=[x[0],x[1],ap,"nailtoes"];sel[k].reg=x[2];b.setAttribute("aria-pressed","true")}time=null;render();update()};
   tl.querySelector(".svc-list").appendChild(b);tb.push(b)});
+ var fb=[];if((N.flat||[]).some(function(x){return+x[2]>0})){var fl=document.createElement("div");fl.className="nb-toes";fl.innerHTML='<h4 class="nb-sub">Other nail services</h4><p class="nb-note">Overlays and refills. Book on their own or with a set.</p><div class="svc-list"></div>';a.appendChild(fl);
+  N.flat.forEach(function(x,i){if(!(+x[2]>0))return;var b=document.createElement("button");b.type="button";b.className="svc";b.setAttribute("aria-pressed","false");var sp=extraPrice("flat:"+i,x[2]),ap=sp===null?x[2]:sp;
+   b.innerHTML='<span class="n">'+x[0]+'<small>Nails</small></span><b>'+(sp!==null?'<s>'+money(x[2])+'</s> ':'')+money(ap)+'</b><span class="tick">✓</span>';
+   b.onclick=function(){var k="1-f"+i;if(sel[k])delete sel[k];else{sel[k]=[x[0],x[1],ap,"nailflat"];sel[k].reg=x[2]}b.setAttribute("aria-pressed",!!sel[k]);time=null;render();update()};
+   fl.querySelector(".svc-list").appendChild(b);fb.push(b)})}
  var ip=document.createElement("div");ip.className="nb-step";ip.innerHTML='<h3 class="nb-h"><i>5</i><span>Upload your inspo <small>1 or 2 photos, for hands or toes</small></span></h3><div class="inspo-g"></div>';box.appendChild(ip);steps.push(ip);
  var tiles=[],canDT=false;try{new DataTransfer();canDT=true}catch(_){}ip.hidden=!canDT;
  [0,1].forEach(function(i){var l=document.createElement("label");l.className="ins";l.innerHTML='<input type="file" accept="image/*"><img alt=""><span class="ins-p"><b>+</b>Add photo '+(i+1)+'</span><button type="button" class="ins-x" aria-label="Remove photo '+(i+1)+'">×</button>';
@@ -783,28 +798,45 @@ function showPending(ref){
    try{var dt=new DataTransfer();dt.items.add(f);fi.files=dt.files}catch(_){}sync2()};
   l.querySelector(".ins-x").onclick=function(e){e.preventDefault();e.stopPropagation();clr();fi.value="";sync2()};
   ip.querySelector(".inspo-g").appendChild(l);tiles.push({l:l,inp:inp,clr:clr})});
- function render(){var ok=st.t!==null&&st.s!==null&&st.l!==null;dOn=ok&&price(st.t,st.l)<was(st.t,st.l);window.__nr=dOn?nailRuleObj(st.t,was(st.t,st.l),N.lengths[st.l].k):null;
+ function render(){if(st.t!==null&&st.l!==null&&!offered(st.t,st.l))st.l=null;var ok=st.t!==null&&st.s!==null&&st.l!==null;dOn=ok&&price(st.t,st.l)<was(st.t,st.l);window.__nr=dOn?nailRuleObj(st.t,was(st.t,st.l),N.lengths[st.l].k):null;
   if(window.__nblk){for(var kk in sel)if(sel[kk][3]==="nailadd")delete sel[kk];ab.forEach(function(b){b.setAttribute("aria-pressed","false")})}
-  steps[1].classList.toggle("lock",st.t===null);steps[2].classList.toggle("lock",st.s===null);var hasT=!!(sel["1-set"]||Object.keys(sel).some(function(k){return k.indexOf("1-t")===0}));fin.classList.toggle("lock",!ok);ip.querySelector(".nb-h small").textContent=sel["1-set"]?(N.inspoMin?"required · 1 or 2 photos":"optional · 1 or 2 photos"):hasT?"optional · 1 or 2 photos for your toes":"1 or 2 photos";steps[4].classList.toggle("lock",!hasT);
-  gs[1].forEach(function(b){b.disabled=st.t===null});var ml=st.s===null?0:(N.shapes[st.s].minLen||0);gs[2].forEach(function(b,i){b.disabled=st.s===null;var na=i<ml;if(na)b.setAttribute("data-na","1");else b.removeAttribute("data-na");b.setAttribute("aria-disabled",na?"true":"false");b.setAttribute("aria-pressed",st.l===i)});var blk=!!window.__nblk;fin.classList.toggle("off",blk);if(blk)fin.setAttribute("inert","");else fin.removeAttribute("inert");finN.hidden=!(blk||window.__nfree);finN.textContent=window.__nfree&&!blk?(window.__bundleOn?"Included free with your bundle 💗":"Included free with this discount 💗"):"Add-ons aren’t available during the discount.";ab.forEach(function(b){b.disabled=!ok||blk});tb.forEach(function(b){b.disabled=false});tiles.forEach(function(t){t.inp.disabled=!hasT});
+  steps[1].classList.toggle("lock",st.t===null);steps[2].classList.toggle("lock",st.s===null);var hasT=!!(sel["1-set"]||Object.keys(sel).some(function(k){return/^1-[tf]/.test(k)}));fin.classList.toggle("lock",!ok);ip.querySelector(".nb-h small").textContent=sel["1-set"]?(N.inspoMin?"required · 1 or 2 photos":"optional · 1 or 2 photos"):hasT?"optional · 1 or 2 photos for your toes":"1 or 2 photos";steps[4].classList.toggle("lock",!hasT);
+  gs[1].forEach(function(b){b.disabled=st.t===null});var ml=st.s===null?0:(N.shapes[st.s].minLen||0);gs[2].forEach(function(b,i){b.disabled=st.s===null;var na=i<ml||(st.t!==null&&!offered(st.t,i));if(na)b.setAttribute("data-na","1");else b.removeAttribute("data-na");b.setAttribute("aria-disabled",na?"true":"false");b.setAttribute("aria-pressed",st.l===i)});var blk=!!window.__nblk;fin.classList.toggle("off",blk);if(blk)fin.setAttribute("inert","");else fin.removeAttribute("inert");finN.hidden=!(blk||window.__nfree);finN.textContent=window.__nfree&&!blk?(window.__bundleOn?"Included free with your bundle 💗":"Included free with this discount 💗"):"Add-ons aren’t available during the discount.";ab.forEach(function(b){b.disabled=!ok||blk});tb.forEach(function(b){b.disabled=false});tiles.forEach(function(t){t.inp.disabled=!hasT});
   gs[0].forEach(function(b,i){var o=N.types[i],mn=Math.min.apply(null,Object.keys(o.p).map(function(k){return o.p[k]}));
    var me=Math.min.apply(null,Object.keys(o.p).map(function(k){var d=nailRule(i,o.p[k],k);return d===null?o.p[k]:d}));b.querySelector("small").innerHTML=o.d+'<br>'+(me<mn?'<s>from '+money(mn)+'</s> <strong>'+money(me)+'</strong>':'from <strong>'+money(mn)+'</strong>')});
   gs[1].forEach(function(b){b.querySelector("small").textContent=""});
   gs[2].forEach(function(b,i){var h=b.querySelector("small");
-   if(b.getAttribute("data-na")){h.textContent="Medium and up for "+N.shapes[st.s].n.toLowerCase();return}
+   if(b.getAttribute("data-na")){h.textContent=(st.t!==null&&!offered(st.t,i))?"Not offered for "+N.types[st.t].n.toLowerCase():"Medium and up for "+(st.s!==null?N.shapes[st.s].n.toLowerCase():"this shape");return}
    if(st.t===null)h.innerHTML="";
    else h.innerHTML=price(st.t,i)<was(st.t,i)?'<s>'+money(was(st.t,i))+'</s> <strong>'+money(price(st.t,i))+'</strong>':'<strong>'+money(price(st.t,i))+'</strong>'});
   delete sel["1-set"];
   if(ok){var T=N.types[st.t],nm=T.n+" · "+N.shapes[st.s].n+" · "+N.lengths[st.l].n;
-   sel["1-set"]=[nm,T.t[N.lengths[st.l].k],price(st.t,st.l),"nailset"];
+   sel["1-set"]=[nm,T.t[N.lengths[st.l].k]||T.t.long,price(st.t,st.l),"nailset"];sel["1-set"].reg=was(st.t,st.l);
    sm.innerHTML='<span>Your set: <b>'+nm+'</b></span><span><em>'+money(price(st.t,st.l))+'</em>'+(dOn?'<s>'+money(was(st.t,st.l))+'</s>':'')+'</span>';sm.hidden=false}
   else sm.hidden=true}
  window.nbRender=function(){render()};window.nbState=function(){return st};window.nbDisc=function(){return dOn};
- window.nbReset=function(){st={t:null,s:null,l:null};tiles.forEach(function(t){t.clr()});gs.forEach(function(r){r.forEach(function(b){b.setAttribute("aria-pressed","false")})});ab.forEach(function(b){b.setAttribute("aria-pressed","false")});tb.forEach(function(b){b.setAttribute("aria-pressed","false")});render()};
+ window.nbReset=function(){st={t:null,s:null,l:null};tiles.forEach(function(t){t.clr()});gs.forEach(function(r){r.forEach(function(b){b.setAttribute("aria-pressed","false")})});ab.forEach(function(b){b.setAttribute("aria-pressed","false")});tb.forEach(function(b){b.setAttribute("aria-pressed","false")});fb.forEach(function(b){b.setAttribute("aria-pressed","false")});render()};
  render();
  var mn=Math.min.apply(null,N.types.map(function(t){return Math.min.apply(null,Object.keys(t.p).map(function(k){return t.p[k]}))}));
- var mnE=Math.min.apply(null,N.types.map(function(t,ti){return Math.min.apply(null,Object.keys(t.p).map(function(k){var d=nailRule(ti,t.p[k]);return d===null?t.p[k]:d}))}));
+ var mnE=Math.min.apply(null,N.types.map(function(t,ti){return Math.min.apply(null,Object.keys(t.p).map(function(k){var d=nailRule(ti,t.p[k],k);return d===null?t.p[k]:d}))}));
  $("cardN").textContent="Gel & acrylic · from "+money(mnE)+(mnE<mn?" · discount on":"");
 })();
+(function(){var form=$("bkForm"),nt=$("note");if(!form||!nt)return;
+ var w=document.createElement("div");w.className="dc";
+ w.innerHTML='<label for="dcIn">Discount code <small>(optional)</small></label><div class="dc-r"><input id="dcIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" maxlength="30"><button type="button" id="dcB">Apply</button></div><p class="dc-m" id="dcM" role="status" hidden></p>';
+ form.insertBefore(w,nt.parentNode.nextSibling);
+ var inp=$("dcIn"),btn=$("dcB"),m=$("dcM");
+ function msg(t,ok){m.hidden=!t;m.textContent=t||"";m.className="dc-m "+(ok?"ok":"bad")}
+ function hdr(){return{apikey:window.__K,Authorization:"Bearer "+window.__K,"Content-Type":"application/json"}}
+ function ask(c){return fetch(window.__U+"/rest/v1/rpc/check_code",{method:"POST",headers:hdr(),body:JSON.stringify({p_code:c})}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+ function why(j){return j&&j.reason==="full"?"That code has been used up.":j&&j.reason==="off"?"That code isn\u2019t active right now.":"That code isn\u2019t valid."}
+ window.codeRefresh=function(){if(!CODE)return;var c=codeCut();if(!c){msg("Code "+CODE.code+" applied. Add a service to see your saving.",1);return}
+  var t="Code "+CODE.code+": "+CODE.pct+"% off regular prices, you save "+money(c)+".";if(plainCost()<cost())t+=" Heads up: today\u2019s sale prices come to "+money(plainCost())+", which is lower. Tap Remove to use the sale prices instead.";msg(t,1)};
+ window.codeReset=function(){CODE=null;inp.value="";inp.disabled=false;btn.textContent="Apply";btn.disabled=false;msg("")};
+ window.codeVal=function(){if(!CODE)return Promise.resolve(true);return ask(CODE.code).then(function(j){if(j&&j.ok&&+j.pct===CODE.pct)return true;var why0=why(j);window.codeReset();update();msg(why0+" It has been removed from your booking.",0);return false}).catch(function(){return false})};
+ btn.onclick=function(){if(CODE){codeReset();update();return}var c=inp.value.trim();if(!c){msg("Type your code first.",0);return}
+  btn.disabled=true;msg("Checking\u2026",1);
+  ask(c).then(function(j){btn.disabled=false;if(j&&j.ok&&+j.pct>0){CODE={code:j.code,pct:+j.pct};inp.value=j.code;inp.disabled=true;btn.textContent="Remove";update()}else msg(why(j),0)}).catch(function(){btn.disabled=false;msg("Couldn\u2019t check the code. Check your connection and try again.",0)})};
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();btn.click()}})})();
 update();
 route();
