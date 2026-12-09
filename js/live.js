@@ -9,7 +9,7 @@ var load=Promise.all([get("site_config?select=data&id=eq.1"),get("blocks?select=
  .then(function(a){return{cfg:a[0][0].data,blocks:a[1],gal:a[2],taken:a[3],reviews:a[4]}}).catch(function(){return null});
 var wait=new Promise(function(r){setTimeout(r,4000,null)});
 var OVERRIDE='var R=window.__R;if(R){if(R.cfg.opay&&R.cfg.opay.number)CFG.opay=R.cfg.opay;CFG.hours=R.cfg.hours;CFG.days=R.cfg.days;if(R.cfg.starts&&R.cfg.starts.length)CFG.starts=R.cfg.starts.slice().sort(function(a,b){return a-b});if(R.cfg.dur)CFG.dur=R.cfg.dur;DISC=Array.isArray(R.cfg.discounts)?R.cfg.discounts:(R.cfg.promo&&R.cfg.promo.price?[{target:"nails",scope:"all",price:+R.cfg.promo.price,on:!!R.cfg.promo.on,text:R.cfg.promo.text||""}]:[]);'+
- 'R.cfg.nails.types.forEach(function(t,i){if(NAILS.types[i]){NAILS.types[i].p=t.p;NAILS.types[i].t=t.t}});NAILS.addons=R.cfg.nails.addons;if(R.cfg.nails.toes)NAILS.toes=R.cfg.nails.toes;SERVICES[0].items=R.cfg.lashes;'+
+ 'if(R.cfg.nails.types&&R.cfg.nails.types.length)NAILS.types=R.cfg.nails.types.map(function(t){var b=NAILS.types.filter(function(x){return x.n===t.n})[0]||{};return{n:t.n,d:t.d?t.d:(b.d||""),img:t.img?t.img:(b.img||""),p:t.p,t:t.t||b.t||{short:60,medium:75,long:90}}});NAILS.addons=R.cfg.nails.addons;if(R.cfg.nails.toes)NAILS.toes=R.cfg.nails.toes;SERVICES[0].items=R.cfg.lashes;'+
  'var pd=function(n){return(n<10?"0":"")+n},kk=function(d,m){return d+" "+pd(Math.floor(m/60))+":"+pd(m%60)};CFG.booked=[];'+
  'R.taken.forEach(function(b){for(var x=b.slot_min;x<b.slot_min+b.duration;x+=30)CFG.booked.push(kk(b.slot_date,x))});'+
  'R.blocks.forEach(function(b){if(b.slot_min==null){for(var x=0;x<1440;x+=30)CFG.booked.push(kk(b.day,x))}else CFG.booked.push(kk(b.day,b.slot_min))});'+
