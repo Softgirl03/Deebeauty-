@@ -9,14 +9,14 @@ var load=Promise.all([get("site_config?select=data&id=eq.1"),get("blocks?select=
  .then(function(a){return{cfg:a[0][0].data,blocks:a[1],gal:a[2],taken:a[3],reviews:a[4]}}).catch(function(){return null});
 var wait=new Promise(function(r){setTimeout(r,4000,null)});
 var OVERRIDE='var R=window.__R;if(R){if(R.cfg.opay&&R.cfg.opay.number)CFG.opay=R.cfg.opay;CFG.hours=R.cfg.hours;CFG.days=R.cfg.days;if(R.cfg.starts&&R.cfg.starts.length)CFG.starts=R.cfg.starts.slice().sort(function(a,b){return a-b});if(R.cfg.dur)CFG.dur=R.cfg.dur;DISC=Array.isArray(R.cfg.discounts)?R.cfg.discounts:(R.cfg.promo&&R.cfg.promo.price?[{target:"nails",scope:"all",price:+R.cfg.promo.price,on:!!R.cfg.promo.on,text:R.cfg.promo.text||""}]:[]);'+
- 'R.cfg.nails.types.forEach(function(t,i){if(NAILS.types[i]){NAILS.types[i].p=t.p;NAILS.types[i].t=t.t}});NAILS.addons=R.cfg.nails.addons;if(R.cfg.nails.toes)NAILS.toes=R.cfg.nails.toes;NAILS.flat=R.cfg.nails.flat||[];NAILS.types.forEach(function(T){for(var k in T.p)if(!(+T.p[k]>0))delete T.p[k]});if(NAILS.types.some(function(T){return T.p.xl>0})&&!NAILS.lengths.some(function(L){return L.k==="xl"}))NAILS.lengths.push({k:"xl",n:"XL"});SERVICES[0].items=R.cfg.lashes;'+
+ 'R.cfg.nails.types.forEach(function(t,i){if(NAILS.types[i]){NAILS.types[i].p=t.p;NAILS.types[i].t=t.t}});NAILS.addons=R.cfg.nails.addons;if(R.cfg.nails.toes)NAILS.toes=R.cfg.nails.toes;SERVICES[0].items=R.cfg.lashes;'+
  'var pd=function(n){return(n<10?"0":"")+n},kk=function(d,m){return d+" "+pd(Math.floor(m/60))+":"+pd(m%60)};CFG.booked=[];'+
  'R.taken.forEach(function(b){for(var x=b.slot_min;x<b.slot_min+b.duration;x+=30)CFG.booked.push(kk(b.slot_date,x))});'+
  'R.blocks.forEach(function(b){if(b.slot_min==null){for(var x=0;x<1440;x+=30)CFG.booked.push(kk(b.day,x))}else CFG.booked.push(kk(b.day,b.slot_min))});'+
  'if(R.gal&&R.gal.length)GALLERY=R.gal.map(function(g){return{src:g.url,cat:g.cat,best:g.best,video:g.kind==="video"}}).concat(GALLERY);if(R.cfg.lashImg)for(var lk in R.cfg.lashImg)if(R.cfg.lashImg[lk])LASHIMG[lk]=R.cfg.lashImg[lk];if(R.reviews)REVIEWS=R.reviews.map(function(r){return{name:r.name,stars:r.stars,service:r.service||"",text:r.text,media:Array.isArray(r.media)?r.media:[]}})}\n';
 var SEND=function(){var U=window.__U,K=window.__K,att=0;
  window.submitBooking=function(ref,rc){
-  var n=att++,sx=n?"-"+n:"",g0=[$("inspo1").files[0],$("inspo2").files[0]].filter(Boolean),g1=[$("inspo3").files[0],$("inspo4").files[0]].filter(Boolean),pad=function(v){return(v<10?"0":"")+v},
+  var n=att++,sx=n?"-"+n:"",cl=codeLine(),g0=[$("inspo1").files[0],$("inspo2").files[0]].filter(Boolean),g1=[$("inspo3").files[0],$("inspo4").files[0]].filter(Boolean),pad=function(v){return(v<10?"0":"")+v},
    d=day.getFullYear()+"-"+pad(day.getMonth()+1)+"-"+pad(day.getDate()),note=$("note").value.trim(),
    bad="We couldn’t save your booking. Please try again or message Dee on WhatsApp.";
   function ext(f){return(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5)||"jpg"}
@@ -28,11 +28,9 @@ var SEND=function(){var U=window.__U,K=window.__K,att=0;
     if(a.length)ln.push((t.length?"Nail inspo: ":"Inspo: ")+a.join(" "));if(t.length)ln.push("Toe inspo: "+t.join(" "));
     var extra=ln.join("\n");
     return fetch(U+"/functions/v1/create-booking",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},
-     body:JSON.stringify({ref:ref,name:$("name").value.trim(),email:$("email").value.trim(),phone:$("phone").value.trim(),services:namesB().join(", "),slot_date:d,slot_min:time,duration:dur(),total:cost(),paid:due(),plan:payMode,notes:[note,extra,window.codeNote?window.codeNote():""].filter(Boolean).join("\n"),method:"opay",proof_path:rpath})})
-    .then(function(res){return res.json().catch(function(){return{}}).then(function(j){return res.ok?{ok:true}:{ok:false,error:(j&&j.error)||bad}})})})})
-  .catch(function(){return{ok:false,error:bad}})}
- var _sb=window.submitBooking;window.submitBooking=function(ref,rc){if(!window.codeVal)return _sb(ref,rc);return window.codeVal().then(function(ok){return ok?_sb(ref,rc):{ok:false,error:"That discount code is no longer valid. It has been removed, please check your total and try again."}})};
-};
+     body:JSON.stringify({ref:ref,name:$("name").value.trim(),email:$("email").value.trim(),phone:$("phone").value.trim(),services:namesB().join(", "),slot_date:d,slot_min:time,duration:dur(),total:cost(),paid:due(),plan:payMode,notes:note+(extra?(note?"\n":"")+extra:"")+(cl?"\nDiscount code: "+window.codeInfo.code+" (-"+money(cl.c)+")":""),method:"opay",proof_path:rpath})})
+    .then(function(res){return res.json().catch(function(){return{}}).then(function(j){if(res.ok)return{ok:true};var er=(j&&j.error)||bad;if(!window.codeInfo)return{ok:false,error:er};return fetch(U+"/rest/v1/rpc/check_code",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_code:window.codeInfo.code})}).then(function(r){return r.json()}).then(function(c){return{ok:false,error:c&&c.ok?er:"That discount code is no longer available. Please remove it and try again."}}).catch(function(){return{ok:false,error:er}})})})})})
+  .catch(function(){return{ok:false,error:bad}})}};
 var FILES=["/js/site.js","/js/map.js","/js/motion.js","/js/nav.js","/js/qr.js"];
 var code=Promise.all(FILES.map(function(f){return fetch(f).then(function(r){if(!r.ok)throw 0;return r.text()})}));
 Promise.all([Promise.race([load,wait]),code]).then(function(a){var R=a[0],js=a[1];
