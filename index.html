@@ -162,10 +162,16 @@
       </div>
     </div>
     <p class="inspo-n" id="inspoN" hidden>📩 Got your inspo! You’ll receive an email about your inspo after you book.</p>
+    <div class="code" id="codeBox">
+      <label for="codeIn">Discount code <small>(optional)</small></label>
+      <div class="code-r"><input id="codeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter your code"><button type="button" class="code-b" id="codeBtn">Apply</button></div>
+      <p class="code-m" id="codeM" role="status"></p>
+    </div>
     <div class="pay">
       <div class="pm" role="group" aria-label="Payment option"><button type="button" class="pm-b" data-m="dep" aria-pressed="true"><b>50% deposit</b><small id="pmD"></small></button><button type="button" class="pm-b" data-m="full" aria-pressed="false"><b>Pay in full</b><small id="pmF"></small></button></div>
       <div class="tot"><span>Services</span><b id="tS">None selected</b></div>
       <div class="tot"><span>When</span><b id="tW">Pick a day and time</b></div>
+      <div class="tot" id="tCodeR" hidden><span id="tCodeL">Discount code</span><b id="tCodeV"></b></div>
       <div class="tot"><span>Total</span><b id="tT"></b></div>
       <div class="tot"><span id="tDL">Deposit (50%) due now</span><b id="tD"></b></div>
       <div class="tot"><span>Balance at appointment</span><b id="tB"></b></div>
