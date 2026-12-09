@@ -956,3 +956,15 @@ html.ofr-lock{overflow:hidden}
 .rc-qr b{letter-spacing:.12em;font-size:1.15rem}.rc-qr small{color:#8a6671}
 .okv-hint{margin:8px 0 0;font-size:.88rem;color:#6b5a60;text-align:center}
 .okv-act .btn:disabled{opacity:.55;cursor:wait}
+
+/* discount code box (checkout) */
+.dc{display:grid;gap:6px}
+.dc>label{display:block}
+.dc small{opacity:.65;font-weight:400}
+.dc-r{display:flex;gap:8px}
+.dc-r input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.06em}
+.dc-r button{flex:none;padding:0 18px;border-radius:12px;border:1.5px solid var(--pink2);background:none;color:var(--pink2);font:inherit;font-weight:600;cursor:pointer}
+.dc-r button:hover{background:var(--pink2);color:#2a1620}
+.dc-r button:disabled{opacity:.5;cursor:default}
+.dc-m{margin:0;font-size:.86rem;line-height:1.4}
+.dc-m.ok{color:#a8e6c1}.dc-m.bad{color:#ffb3b3}
