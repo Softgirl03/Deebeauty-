@@ -147,6 +147,16 @@ label{display:block;font-weight:500;font-size:.88rem;margin:0 0 10px}
 .chip{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-d);border-color:var(--accent)}
 .card,.card.flush{max-width:100%}
+
+/* custom dropdowns */
+.cs{position:relative;width:100%}
+.cs .cs-b{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-weight:400;cursor:pointer;box-shadow:none}
+.cs .cs-b:focus-visible,.cs .cs-b[aria-expanded=true]{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.cs .cs-b svg{flex:none;transition:transform .15s}.cs .cs-b[aria-expanded=true] svg{transform:rotate(180deg)}
+.cs-l{position:fixed;z-index:80;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:5px;overflow:auto;overscroll-behavior:contain}
+.cs-o{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.cs-o.act{background:var(--accent-soft)}.cs-o[aria-selected=true]{color:var(--accent-d);font-weight:600}
+.cs-o[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -647,6 +657,35 @@ function demoStart(){DEMO=true;ME="dee@deebeauty.demo";
   nails:{types:[{n:"Gel",p:{short:5000,medium:7000,long:10000},t:{short:60,medium:75,long:90}},{n:"Acrylic",p:{short:8000,medium:10000,long:15000},t:{short:90,medium:105,long:120}}],addons:[["French Tip",15,3000],["Chrome",15,3000],["Cat Eye",15,3000],["3D Lines",20,3000],["3D Flowers",30,3000]],toes:[["Plain gel toes",30,3000],["Plain acrylic toes",45,5000]]},
   lashes:[["Classic set",120,5000,"classic"],["Hybrid set",120,6000,"hybrid"],["Volume set",150,7000,"volume"],["Cateye",0,1500,"cateye",1],["Wispy effect",0,2000,"wispy",1],["Bottom lash",0,2000,"bottom",1],["Lash removal",30,0,"removal",1]]};
  ensureEmails();ensureSchedule();ensureDiscounts();$("login").hidden=true;$("app").hidden=false;$("demoTag").hidden=false;$("who").textContent=ME;setGreeting();draw();say("Demo mode: nothing is saved")}
+/* custom dropdowns: every <select> is dressed up automatically; the real select stays hidden underneath so the rest of the code keeps working */
+(function(){
+ var CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',OPEN=null;
+ function closeAll(){if(OPEN){OPEN();OPEN=null}}
+ function csel(sel){if(sel.dataset.cs)return;sel.dataset.cs="1";
+  var w=document.createElement("div");w.className="cs";var b=document.createElement("button");b.type="button";b.className="cs-b";b.setAttribute("aria-haspopup","listbox");b.setAttribute("aria-expanded","false");
+  sel.parentNode.insertBefore(w,sel);w.appendChild(b);w.appendChild(sel);sel.style.display="none";sel.tabIndex=-1;
+  var list=null,act=-1;
+  function label(){var o=sel.options[sel.selectedIndex];b.innerHTML='<span>'+(o?o.text.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]}):"Choose")+'</span>'+CHEV;b.disabled=sel.disabled}
+  var d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value");
+  Object.defineProperty(sel,"value",{configurable:true,get:function(){return d.get.call(sel)},set:function(v){d.set.call(sel,v);label()}});
+  new MutationObserver(function(){label();if(list)build()}).observe(sel,{childList:true,subtree:true,attributes:true});
+  function close(){if(!list)return;list.remove();list=null;b.setAttribute("aria-expanded","false");document.removeEventListener("keydown",key,true);window.removeEventListener("resize",closeAll);document.removeEventListener("scroll",onScroll,true);OPEN=null}
+  function onScroll(e){if(!list||list.contains(e.target))return;var r=b.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)closeAll();else pos()}
+  function pos(){var r=b.getBoundingClientRect(),h=Math.min(280,list.scrollHeight+12),below=innerHeight-r.bottom-12,up=below<Math.min(h,200)&&r.top>below;list.style.left=r.left+"px";list.style.width=r.width+"px";var mh=Math.max(120,Math.min(280,up?r.top-12:below));list.style.maxHeight=mh+"px";list.style.top=up?Math.max(8,r.top-4-Math.min(mh,list.scrollHeight+12))+"px":(r.bottom+4)+"px"}
+  function build(){list.innerHTML="";[].forEach.call(sel.options,function(o,i){var e=document.createElement("div");e.className="cs-o"+(i===act?" act":"");e.setAttribute("role","option");e.setAttribute("aria-selected",i===sel.selectedIndex);if(o.disabled)e.setAttribute("aria-disabled","true");e.dataset.i=i;e.innerHTML='<span></span>'+(i===sel.selectedIndex?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':"");e.firstChild.textContent=o.text;e.onmousedown=function(ev){ev.preventDefault()};e.onclick=function(){pick(i)};list.appendChild(e)})}
+  function reveal(e){if(!e||!list)return;var t=e.offsetTop,h=e.offsetHeight;if(t<list.scrollTop)list.scrollTop=Math.max(0,t-4);else if(t+h>list.scrollTop+list.clientHeight)list.scrollTop=t+h-list.clientHeight+4}
+  function pick(i){if(sel.options[i]&&sel.options[i].disabled)return;sel.selectedIndex=i;label();close();b.focus();sel.dispatchEvent(new Event("change",{bubbles:true}))}
+  function move(n){var c=sel.options.length,i=act;for(var k=0;k<c;k++){i=(i+n+c)%c;if(!sel.options[i].disabled)break}act=i;build();reveal(list.children[i])}
+  function key(e){if(!list)return;if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close();b.focus()}else if(e.key==="ArrowDown"){e.preventDefault();move(1)}else if(e.key==="ArrowUp"){e.preventDefault();move(-1)}else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(act>-1)pick(act)}else if(e.key==="Tab")close()}
+  function open(){closeAll();list=document.createElement("div");list.className="cs-l";list.setAttribute("role","listbox");act=sel.selectedIndex;build();document.body.appendChild(list);pos();b.setAttribute("aria-expanded","true");reveal(list.children[act]);
+   document.addEventListener("keydown",key,true);window.addEventListener("resize",closeAll);document.addEventListener("scroll",onScroll,true);OPEN=close}
+  b.onclick=function(){list?close():open()};
+  b.onkeydown=function(e){if(!list&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();open()}};
+  label()}
+ document.addEventListener("mousedown",function(e){if(OPEN&&!e.target.closest(".cs-l,.cs"))closeAll()});
+ function scan(){[].forEach.call(document.querySelectorAll("select:not([data-cs])"),csel)}
+ new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
+})();
 </script>
 </body>
 </html>
