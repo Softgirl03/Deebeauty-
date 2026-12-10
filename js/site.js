@@ -34,7 +34,7 @@ var NAILS={ // edit nail prices, durations and photos here. Photos: file path or
  types:[{n:"Gel",d:"Soft, flexible and glossy",img:"/images/site-15.jpg",p:{short:5000,medium:7000,long:10000},t:{short:60,medium:75,long:90}},
         {n:"Acrylic",d:"Strong, sculpted and long-lasting",img:"/images/site-16.jpg",p:{short:8000,medium:10000,long:15000},t:{short:90,medium:105,long:120}}],
  shapes:[{n:"Square",img:"/images/site-17.jpg"},{n:"Almond",img:"/images/site-18.jpg",minLen:1},{n:"Stiletto",img:"/images/site-19.jpg",minLen:1},{n:"Coffin",img:"/images/site-15.jpg"}], // minLen:1 = short is not offered for this shape
- lengths:[{k:"short",n:"Short",img:"/images/site-20.jpg"},{k:"medium",n:"Medium",img:"/images/site-21.jpg"},{k:"long",n:"Long",img:"/images/site-22.jpg"}],
+ lengths:[{k:"short",n:"Short",img:"/images/site-20.jpg"},{k:"medium",n:"Medium",img:"/images/site-21.jpg"},{k:"long",n:"Long",img:"/images/site-22.jpg"},{k:"xl",n:"XL"}],
  addons:[["French Tip",15,3000],["Chrome",15,3000],["Cat Eye",15,3000],["3D Lines",20,3000],["3D Flowers",30,3000]],toes:[["Plain gel toes",30,3000],["Plain acrylic toes",45,5000]]};
 var POLICIES=[
  ["Deposit","A 50% deposit is required to secure and validate your booking. Appointments without deposit payment will not be confirmed. The balance is due at your appointment.","wallet"],
@@ -93,6 +93,8 @@ function dFirst(r,g){var L=r.list||{},f=null;function ck(key,n,name){if(f)return
  else SERVICES[0].items.forEach(function(it){if(it[2]>0||it.was)ck(it[3],it.was!=null?it.was:it[2],it[0])});return f}
 function dUntil(r){return r.until?" until "+new Date(r.until+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):""}
 function priceBanners(g,box,top){dRules("prices").forEach(function(r){if(g==="n"?!r.nails:!r.lashes)return;if(!dFirst(r,g))return;var pr=document.createElement("div");pr.className="nb-promo";pr.style.marginBottom="10px";pr.innerHTML='<span class="tag">Discount</span><span class="t">'+esc(r.text||(g==="n"?"Discount prices on our nail services":"Discount prices on our lash services"))+'<small style="display:block;font-size:.8rem;opacity:.8;margin-top:4px">Regular prices are crossed out'+dUntil(r)+'</small></span>';if(top)box.insertBefore(pr,box.firstChild);else box.appendChild(pr)})}
+/* a length (like XL) only shows once at least one nail type has a price for it */
+NAILS.lengths=NAILS.lengths.filter(function(L){return NAILS.types.some(function(T){return+T.p[L.k]>0})});
 applyDisc();
 
 var $=function(i){return document.getElementById(i)};
@@ -312,7 +314,7 @@ $("fhrs").innerHTML=$("hrs").innerHTML;
  function wa(t){return"https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent(t)}
  function lashSets(){return SERVICES[0].items.filter(function(x){return!x[4]&&x[2]>0})}
  function lp(it){return(it.was?"<s>"+money(it.was)+"</s> ":"")+"<b>"+money(it[2])+"</b>"}
- function nailMin(ti,disc){var T=NAILS.types[ti];return Math.min.apply(null,Object.keys(T.p).map(function(k){var d=disc?nailRule(ti,T.p[k],k):null;return d===null?T.p[k]:d}))}
+ function nailMin(ti,disc){var T=NAILS.types[ti];return Math.min.apply(null,Object.keys(T.p).filter(function(k){return+T.p[k]>0}).map(function(k){var d=disc?nailRule(ti,T.p[k],k):null;return d===null?T.p[k]:d}))}
  function lashLine(){return lashSets().map(function(it){return esc(it[0])+" "+lp(it)}).join("<br>")}
  function nailLine(){return NAILS.types.map(function(T,i){var a=nailMin(i,0),b=nailMin(i,1);return esc(T.n)+" from "+(b<a?"<s>"+money(a)+"</s> ":"")+"<b>"+money(b)+"</b>"}).join("<br>")}
  function toesLine(){return(NAILS.toes||[]).map(function(t){return esc(t[0])+" <b>"+money(t[2])+"</b>"}).join("<br>")}
@@ -524,17 +526,12 @@ $("codeBtn").onclick=function(){
  var b=$("codeBtn");b.disabled=true;codeMsg("Checking…");
  fetch(window.__U+"/rest/v1/rpc/check_code",{method:"POST",headers:{apikey:window.__K,Authorization:"Bearer "+window.__K,"Content-Type":"application/json"},body:JSON.stringify({p_code:v})})
  .then(function(r){return r.json()}).then(function(j){b.disabled=false;
-  if(j&&j.ok){codeInfo={code:j.code,pct:+j.pct,left:j.left};$("codeIn").value=j.code;$("codeIn").disabled=true;b.textContent="Remove";update();celebrate()}
+  if(j&&j.ok){codeInfo={code:j.code,pct:+j.pct,left:j.left};$("codeIn").value=j.code;$("codeIn").disabled=true;b.textContent="Remove";update()}
   else codeMsg(j&&j.reason==="full"?"Sorry, that code has been fully used.":j&&j.reason==="off"?"That code isn’t active right now.":"That code isn’t valid. Check the spelling and try again.","bad")})
  .catch(function(){b.disabled=false;codeMsg("Couldn’t check the code. Please try again.","bad")})};
 $("codeIn").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("codeBtn").click()}};
-/* the line under the code box keeps up with the cart; a little celebration plays when the code is first applied */
-function codeNote(){if(!codeInfo)return;var c=codeCut(),l=codeInfo.left;codeMsg("🎉 "+(c>0?"You’re saving "+money(c)+" with ":"You get ")+codeInfo.pct+"% off your regular prices"+(l!=null&&l<=20?" · only "+l+" use"+(l===1?"":"s")+" left":""),"ok")}
-function celebrate(){var old=document.getElementById("cele");if(old)old.remove();var c=codeCut(),o=document.createElement("div");o.id="cele";o.className="cele";o.setAttribute("role","status");
- o.innerHTML='<div class="cele-c"><div class="cele-e">🎉</div><h3>Congratulations!</h3><p class="cele-big">You just unlocked <b>'+codeInfo.pct+'% off</b></p><p>Code <b>'+esc(codeInfo.code)+'</b> takes '+codeInfo.pct+'% off your regular prices'+(c>0?', so you save <b>'+money(c)+'</b> on this booking.':'. Pick your services and watch your total drop.')+'</p><button type="button" class="cele-b">Yay, thank you!</button></div>';
- document.body.appendChild(o);
- if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){var cl=["#f6c3d1","#e48aa6","#b5446a","#ffe3a3","#fff8f0","#8fd4a8"];for(var i=0;i<36;i++){var p=document.createElement("i"),a=Math.random()*100,d=2.2+Math.random()*2,z=6+Math.random()*8;p.style.cssText="left:"+a+"%;width:"+z+"px;height:"+(z*1.6)+"px;background:"+cl[i%cl.length]+";animation-delay:"+(Math.random()*.8)+"s;animation-duration:"+d+"s";o.appendChild(p)}}
- function close(){clearTimeout(t);o.classList.add("out");setTimeout(function(){o.remove()},250)}var t=setTimeout(close,6500);o.querySelector(".cele-b").onclick=close;o.onclick=function(e){if(e.target===o)close()}}
+/* the line under the code box keeps up with the cart */
+function codeNote(){if(!codeInfo)return;var c=codeCut(),l=codeInfo.left;codeMsg("🎉 Congratulations! "+(c>0?"You just got "+codeInfo.pct+"% off your regular prices and you’re saving "+money(c)+".":"You just got "+codeInfo.pct+"% off your regular prices. Pick your services to see how much you save.")+(l!=null&&l<=20?" Only "+l+" use"+(l===1?"":"s")+" left.":""),"ok")}
 function codeLine(){var c=codeCut();return c>0?{l:"Code "+codeInfo.code+" ("+codeInfo.pct+"% off regular prices)",c:c}:null}
 function bundleSets(){var l=null,n=sel["1-set"]||null;for(var k in sel)if(k.charAt(0)==="0"&&!sel[k][4]){l=sel[k];break}return l&&n?[l,n]:null}
 function isFreeLash(r,key){return!!(r&&Array.isArray(r.freeLash)&&r.freeLash.indexOf(key)>-1)}
@@ -766,7 +763,7 @@ function showPending(ref){
 (function(){
  var box=$("svcN"),st={t:null,s:null,l:null},N=NAILS,dOn=false,steps=[],gs=[];box.className="nb";
  var SH=["M10 56V12Q10 8 14 8H26Q30 8 30 12V56Z","M10 56V26Q10 6 20 4Q30 6 30 26V56Z","M12 56V30Q14 14 20 3Q26 14 28 30V56Z","M10 56V22L15 6H25L30 22V56Z"],
-  LN=["M12 56V36Q12 32 16 32H24Q28 32 28 36V56Z","M12 56V24Q12 20 16 20H24Q28 20 28 24V56Z","M12 56V10Q12 6 16 6H24Q28 6 28 10V56Z"],
+  LN=["M12 56V36Q12 32 16 32H24Q28 32 28 36V56Z","M12 56V24Q12 20 16 20H24Q28 20 28 24V56Z","M12 56V10Q12 6 16 6H24Q28 6 28 10V56Z","M12 56V3Q12 0 16 0H24Q28 0 28 3V56Z"],
   TP=["M20 4C20 4 8 20 8 34a12 12 0 0 0 24 0C32 20 20 4 20 4z","M20 4L34 24 20 56 6 24Z"];
  function sv(d){return '<svg viewBox="0 0 40 60" aria-hidden="true"><path d="'+d+'"/></svg>'}
  function price(t,l){var w=was(t,l),d=nailRule(t,w,N.lengths[l].k);return d===null?w:d}
@@ -804,20 +801,20 @@ function showPending(ref){
    try{var dt=new DataTransfer();dt.items.add(f);fi.files=dt.files}catch(_){}sync2()};
   l.querySelector(".ins-x").onclick=function(e){e.preventDefault();e.stopPropagation();clr();fi.value="";sync2()};
   ip.querySelector(".inspo-g").appendChild(l);tiles.push({l:l,inp:inp,clr:clr})});
- function render(){var ok=st.t!==null&&st.s!==null&&st.l!==null;dOn=ok&&price(st.t,st.l)<was(st.t,st.l);window.__nr=dOn?nailRuleObj(st.t,was(st.t,st.l),N.lengths[st.l].k):null;
+ function render(){if(st.t!==null&&st.l!==null&&!(+N.types[st.t].p[N.lengths[st.l].k]>0))st.l=null;var ok=st.t!==null&&st.s!==null&&st.l!==null;dOn=ok&&price(st.t,st.l)<was(st.t,st.l);window.__nr=dOn?nailRuleObj(st.t,was(st.t,st.l),N.lengths[st.l].k):null;
   if(window.__nblk){for(var kk in sel)if(sel[kk][3]==="nailadd")delete sel[kk];ab.forEach(function(b){b.setAttribute("aria-pressed","false")})}
   steps[1].classList.toggle("lock",st.t===null);steps[2].classList.toggle("lock",st.s===null);var hasT=!!(sel["1-set"]||Object.keys(sel).some(function(k){return k.indexOf("1-t")===0}));fin.classList.toggle("lock",!ok);ip.querySelector(".nb-h small").textContent=sel["1-set"]?(N.inspoMin?"required · 1 or 2 photos":"optional · 1 or 2 photos"):hasT?"optional · 1 or 2 photos for your toes":"1 or 2 photos";steps[4].classList.toggle("lock",!hasT);
-  gs[1].forEach(function(b){b.disabled=st.t===null});var ml=st.s===null?0:(N.shapes[st.s].minLen||0);gs[2].forEach(function(b,i){b.disabled=st.s===null;var na=i<ml;if(na)b.setAttribute("data-na","1");else b.removeAttribute("data-na");b.setAttribute("aria-disabled",na?"true":"false");b.setAttribute("aria-pressed",st.l===i)});var blk=!!window.__nblk;fin.classList.toggle("off",blk);if(blk)fin.setAttribute("inert","");else fin.removeAttribute("inert");finN.hidden=!(blk||window.__nfree);finN.textContent=window.__nfree&&!blk?(window.__bundleOn?"Included free with your bundle 💗":"Included free with this discount 💗"):"Add-ons aren’t available during the discount.";ab.forEach(function(b){b.disabled=!ok||blk});tb.forEach(function(b){b.disabled=false});tiles.forEach(function(t){t.inp.disabled=!hasT});
-  gs[0].forEach(function(b,i){var o=N.types[i],mn=Math.min.apply(null,Object.keys(o.p).map(function(k){return o.p[k]}));
-   var me=Math.min.apply(null,Object.keys(o.p).map(function(k){var d=nailRule(i,o.p[k],k);return d===null?o.p[k]:d}));b.querySelector("small").innerHTML=o.d+'<br>'+(me<mn?'<s>from '+money(mn)+'</s> <strong>'+money(me)+'</strong>':'from <strong>'+money(mn)+'</strong>')});
+  gs[1].forEach(function(b){b.disabled=st.t===null});var ml=st.s===null?0:(N.shapes[st.s].minLen||0);gs[2].forEach(function(b,i){b.disabled=st.s===null;var nt=st.t!==null&&!(+N.types[st.t].p[N.lengths[i].k]>0),na=i<ml||nt;if(na)b.setAttribute("data-na","1");else b.removeAttribute("data-na");b.setAttribute("aria-disabled",na?"true":"false");b.setAttribute("aria-pressed",st.l===i)});var blk=!!window.__nblk;fin.classList.toggle("off",blk);if(blk)fin.setAttribute("inert","");else fin.removeAttribute("inert");finN.hidden=!(blk||window.__nfree);finN.textContent=window.__nfree&&!blk?(window.__bundleOn?"Included free with your bundle 💗":"Included free with this discount 💗"):"Add-ons aren’t available during the discount.";ab.forEach(function(b){b.disabled=!ok||blk});tb.forEach(function(b){b.disabled=false});tiles.forEach(function(t){t.inp.disabled=!hasT});
+  gs[0].forEach(function(b,i){var o=N.types[i],pk=Object.keys(o.p).filter(function(k){return+o.p[k]>0}),mn=Math.min.apply(null,pk.map(function(k){return o.p[k]}));
+   var me=Math.min.apply(null,pk.map(function(k){var d=nailRule(i,o.p[k],k);return d===null?o.p[k]:d}));b.querySelector("small").innerHTML=o.d+'<br>'+(me<mn?'<s>from '+money(mn)+'</s> <strong>'+money(me)+'</strong>':'from <strong>'+money(mn)+'</strong>')});
   gs[1].forEach(function(b){b.querySelector("small").textContent=""});
   gs[2].forEach(function(b,i){var h=b.querySelector("small");
-   if(b.getAttribute("data-na")){h.textContent="Medium and up for "+N.shapes[st.s].n.toLowerCase();return}
+   if(b.getAttribute("data-na")){h.textContent=(st.t!==null&&!(+N.types[st.t].p[N.lengths[i].k]>0))?"Not offered for "+N.types[st.t].n:"Medium and up for "+N.shapes[st.s].n.toLowerCase();return}
    if(st.t===null)h.innerHTML="";
    else h.innerHTML=price(st.t,i)<was(st.t,i)?'<s>'+money(was(st.t,i))+'</s> <strong>'+money(price(st.t,i))+'</strong>':'<strong>'+money(price(st.t,i))+'</strong>'});
   delete sel["1-set"];
   if(ok){var T=N.types[st.t],nm=T.n+" · "+N.shapes[st.s].n+" · "+N.lengths[st.l].n;
-   sel["1-set"]=[nm,T.t[N.lengths[st.l].k],price(st.t,st.l),"nailset"];sel["1-set"].reg=was(st.t,st.l);
+   sel["1-set"]=[nm,T.t[N.lengths[st.l].k]||((T.t.long||90)+15),price(st.t,st.l),"nailset"];sel["1-set"].reg=was(st.t,st.l);
    sm.innerHTML='<span>Your set: <b>'+nm+'</b></span><span><em>'+money(price(st.t,st.l))+'</em>'+(dOn?'<s>'+money(was(st.t,st.l))+'</s>':'')+'</span>';sm.hidden=false}
   else sm.hidden=true}
  window.nbRender=function(){render()};window.nbState=function(){return st};window.nbDisc=function(){return dOn};
