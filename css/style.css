@@ -965,16 +965,3 @@ html.ofr-lock{overflow:hidden}
 .code-b{border:0;border-radius:99px;background:var(--rose);color:#fff;padding:0 20px;font:600 .9rem Jost,sans-serif;cursor:pointer;min-height:46px}
 .code-b:disabled{opacity:.6}
 .code-m{min-height:1.2em;margin:6px 0 0;font-size:.88rem}.code-m.ok{color:#2e8b57}.code-m.bad{color:#c0392b}
-
-/* congratulations after a discount code */
-.cele{position:fixed;inset:0;z-index:90;background:rgba(36,28,31,.55);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;animation:celeIn .25s ease}
-.cele.out{opacity:0;transition:opacity .25s}
-.cele-c{position:relative;z-index:2;background:#fffdf9;border-radius:22px;padding:28px 24px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:celePop .45s cubic-bezier(.2,1.4,.4,1)}
-.cele-e{font-size:3rem;line-height:1}.cele-c h3{margin:8px 0 4px;font:italic 600 2rem/1.1 "Cormorant Garamond",Georgia,serif;color:#b5446a}
-.cele-big{font-size:1.15rem;margin:0 0 8px}.cele-big b{color:#b5446a;font-size:1.5rem}
-.cele-c p{margin:0 0 12px;line-height:1.5;color:#4a3a40}
-.cele-b{border:0;border-radius:99px;background:#b5446a;color:#fff;padding:12px 26px;font:600 1rem Jost,sans-serif;cursor:pointer}
-.cele>i{position:absolute;top:-24px;border-radius:2px;opacity:.95;animation:celeFall linear forwards}
-@keyframes celeFall{to{transform:translateY(110vh) rotate(540deg)}}
-@keyframes celeIn{from{opacity:0}}@keyframes celePop{from{transform:scale(.7);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cele-c{animation:none}}
