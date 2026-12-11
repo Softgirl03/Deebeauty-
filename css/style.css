@@ -964,4 +964,6 @@ html.ofr-lock{overflow:hidden}
 .code-r input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}
 .code-b{border:0;border-radius:99px;background:var(--rose);color:#fff;padding:0 20px;font:600 .9rem Jost,sans-serif;cursor:pointer;min-height:46px}
 .code-b:disabled{opacity:.6}
-.code-m{min-height:1.2em;margin:6px 0 0;font-size:.88rem}.code-m.ok{color:#2e8b57}.code-m.bad{color:#c0392b}
+.code-m{min-height:1.2em;margin:6px 0 0;font-size:.88rem}
+
+.code-m.good{color:#8fe3b0;font-weight:600}.code-m.bad{color:#ff8a80}
