@@ -34,7 +34,7 @@ var NAILS={ // edit nail prices, durations and photos here. Photos: file path or
  types:[{n:"Gel",d:"Soft, flexible and glossy",img:"/images/site-15.jpg",p:{short:5000,medium:7000,long:10000},t:{short:60,medium:75,long:90}},
         {n:"Acrylic",d:"Strong, sculpted and long-lasting",img:"/images/site-16.jpg",p:{short:8000,medium:10000,long:15000},t:{short:90,medium:105,long:120}}],
  shapes:[{n:"Square",img:"/images/site-17.jpg"},{n:"Almond",img:"/images/site-18.jpg",minLen:1},{n:"Stiletto",img:"/images/site-19.jpg",minLen:1},{n:"Coffin",img:"/images/site-15.jpg"}], // minLen:1 = short is not offered for this shape
- lengths:[{k:"short",n:"Short",img:"/images/site-20.jpg"},{k:"medium",n:"Medium",img:"/images/site-21.jpg"},{k:"long",n:"Long",img:"/images/site-22.jpg"},{k:"xl",n:"XL"}],
+ lengths:[{k:"short",n:"Short",img:"/images/site-20.jpg"},{k:"medium",n:"Medium",img:"/images/site-21.jpg"},{k:"long",n:"Long",img:"/images/site-22.jpg"},{k:"xl",n:"XL",img:"/images/site-xl.jpg"}],
  addons:[["French Tip",15,3000],["Chrome",15,3000],["Cat Eye",15,3000],["3D Lines",20,3000],["3D Flowers",30,3000]],toes:[["Plain gel toes",30,3000],["Plain acrylic toes",45,5000]]};
 var POLICIES=[
  ["Deposit","A 50% deposit is required to secure and validate your booking. Appointments without deposit payment will not be confirmed. The balance is due at your appointment.","wallet"],
@@ -777,7 +777,7 @@ function showPending(ref){
   gs.push(bs);return d}
  mk(1,"Gel or acrylic?","c2",N.types,TP,function(i){st.t=i});
  mk(2,"Pick your shape","c4",N.shapes,SH,function(i){st.s=i;if(st.l!==null&&st.l<(N.shapes[i].minLen||0)){st.l=null;warn("nails","shortreset")}});
- mk(3,"Pick your length","c3",N.lengths,LN,function(i){st.l=i});
+ mk(3,"Pick your length",N.lengths.length>3?"c4":"c3",N.lengths,LN,function(i){st.l=i});
  var sm=document.createElement("div");sm.className="nb-sum";sm.hidden=true;box.appendChild(sm);var bxn=document.createElement("div");bxn.id="bxN";bxn.className="bx";bxn.hidden=true;box.appendChild(bxn);
  var a=document.createElement("div");a.className="nb-step";a.innerHTML='<h3 class="nb-h"><i>4</i><span>Add-ons &amp; toes <small>optional</small></span></h3><div class="nb-fin"><h4 class="nb-sub" style="margin-top:0">Finger nail add-ons</h4><p class="nb-note nb-finN" hidden>Add-ons aren’t available during the discount.</p><div class="svc-list"></div></div>';box.appendChild(a);steps.push(a);
  var fin=a.querySelector(".nb-fin"),finN=a.querySelector(".nb-finN"),ab=[];N.addons.forEach(function(x,i){var b=document.createElement("button");b.type="button";b.className="svc";b.setAttribute("data-nadd","1");b.setAttribute("aria-pressed","false");
