@@ -526,12 +526,12 @@ $("codeBtn").onclick=function(){
  var b=$("codeBtn");b.disabled=true;codeMsg("Checking…");
  fetch(window.__U+"/rest/v1/rpc/check_code",{method:"POST",headers:{apikey:window.__K,Authorization:"Bearer "+window.__K,"Content-Type":"application/json"},body:JSON.stringify({p_code:v})})
  .then(function(r){return r.json()}).then(function(j){b.disabled=false;
-  if(j&&j.ok){codeInfo={code:j.code,pct:+j.pct,left:j.left};$("codeIn").value=j.code;$("codeIn").disabled=true;b.textContent="Remove";update()}
+  if(j&&j.ok){codeInfo={code:j.code,pct:+j.pct,left:j.left};$("codeIn").value=j.code;$("codeIn").disabled=true;b.textContent="Remove";codeNote();try{update()}catch(e){}}
   else codeMsg(j&&j.reason==="full"?"Sorry, that code has been fully used.":j&&j.reason==="off"?"That code isn’t active right now.":"That code isn’t valid. Check the spelling and try again.","bad")})
  .catch(function(){b.disabled=false;codeMsg("Couldn’t check the code. Please try again.","bad")})};
 $("codeIn").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("codeBtn").click()}};
-/* the line under the code box keeps up with the cart */
-function codeNote(){if(!codeInfo)return;var c=codeCut(),l=codeInfo.left;codeMsg("🎉 Congratulations! "+(c>0?"You just got "+codeInfo.pct+"% off your regular prices and you’re saving "+money(c)+".":"You just got "+codeInfo.pct+"% off your regular prices. Pick your services to see how much you save.")+(l!=null&&l<=20?" Only "+l+" use"+(l===1?"":"s")+" left.":""),"ok")}
+/* the little message under the code box */
+function codeNote(){if(!codeInfo)return;codeMsg("🎉 Congratulations! You just got "+codeInfo.pct+"% off. Enjoy, queen.","good")}
 function codeLine(){var c=codeCut();return c>0?{l:"Code "+codeInfo.code+" ("+codeInfo.pct+"% off regular prices)",c:c}:null}
 function bundleSets(){var l=null,n=sel["1-set"]||null;for(var k in sel)if(k.charAt(0)==="0"&&!sel[k][4]){l=sel[k];break}return l&&n?[l,n]:null}
 function isFreeLash(r,key){return!!(r&&Array.isArray(r.freeLash)&&r.freeLash.indexOf(key)>-1)}
@@ -594,7 +594,7 @@ function slots(){var box=$("slots");box.innerHTML="";var D=dur();
 function update(){bundleSync();bundlePrompts();slots();refreshThumbs();inspoLabel();var n=names().length,v=document.body.getAttribute("data-view");
  $("tS").textContent=n?namesB().join(", "):"None selected";
  $("tW").textContent=day&&time!==null?day.toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric"})+", "+fmtT(time):"Pick a day and time";
- if(codeInfo)codeNote();var cl=codeLine();$("tCodeR").hidden=!cl;if(cl){$("tCodeL").textContent=cl.l;$("tCodeV").textContent="−"+money(cl.c)}
+ var cl=codeLine();$("tCodeR").hidden=!cl;if(cl){$("tCodeL").textContent=cl.l;$("tCodeV").textContent="−"+money(cl.c)}
 $("tT").textContent=n?money(cost()):"";$("tD").textContent=n?money(due()):"";$("tB").textContent=n?(cost()-due()?money(cost()-due()):"₦0 · paid in full"):"";
  $("tDL").textContent=payMode==="full"?"Paying in full today":"Deposit (50%) due now";$("pmD").textContent=n?money(dep()):"";$("pmF").textContent=n?money(cost()):"";
  $("pickSum").textContent=n?n+" selected: "+names().join(", "):"No services selected yet.";
