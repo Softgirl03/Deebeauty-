@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /deebeauty-admin.html
+
+Sitemap: https://deebeautystudio.com.ng/sitemap.xml
