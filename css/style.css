@@ -133,7 +133,7 @@ section{scroll-margin-top:68px}
 .back{display:inline-block;margin-top:26px;color:var(--rose);text-decoration:none;font-weight:500}
 .back:hover{text-decoration:underline}
 .pg-h{padding-top:18px}
-.pg-h h2{font:400 clamp(3.6rem,15vw,5.8rem)/1 "Pinyon Script",cursive;color:var(--rose);margin-bottom:10px}
+.pg-h h1,.pg-h h2{font:400 clamp(3.6rem,15vw,5.8rem)/1 "Pinyon Script",cursive;color:var(--rose);margin-bottom:10px}
 .svc-list{display:grid;gap:10px;grid-template-columns:1fr}
 .svc{margin-bottom:0;transition:border-color .2s,background .2s,transform .2s}
 .svc:hover{transform:translateY(-2px)}
@@ -544,8 +544,8 @@ nav.scrolled{box-shadow:0 8px 26px rgba(150,40,80,.14);background:rgba(255,248,2
 .selbar:not([hidden]){animation:aUp .55s cubic-bezier(.2,.8,.2,1)}
 .ok.on{animation:aPop .6s cubic-bezier(.2,.8,.2,1)}
 .card.ph::before{will-change:transform}
-.pg-h h2{animation:aHero .8s cubic-bezier(.2,.8,.2,1) backwards}
-@media (prefers-reduced-motion:reduce){.sbar{display:none}.selbar:not([hidden]),.ok.on,.pg-h h2{animation:none}.hero-img img{transform:none!important}}
+.pg-h h1,.pg-h h2{animation:aHero .8s cubic-bezier(.2,.8,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){.sbar{display:none}.selbar:not([hidden]),.ok.on,.pg-h h1,.pg-h h2{animation:none}.hero-img img{transform:none!important}}
 .svc-list .grp{grid-column:1/-1;margin:16px 0 0;font-size:1.7rem}
 .svc-list .grp:first-child{margin-top:0}
 .svc-im{flex:none;width:64px;height:64px;border-radius:14px;overflow:hidden;background:linear-gradient(155deg,#f6c3d1,#fde9ef);display:grid;place-items:center;color:var(--rose)}
@@ -967,3 +967,21 @@ html.ofr-lock{overflow:hidden}
 .code-m{min-height:1.2em;margin:6px 0 0;font-size:.88rem}
 
 .code-m.good{color:#8fe3b0;font-weight:600}.code-m.bad{color:#ff8a80}
+
+/* photos: show the whole picture, with a soft blurred copy behind it instead of cutting parts off */
+.nb-im{position:relative}
+.nb-im[style*="--bg"]::before{content:"";position:absolute;inset:-14px;background:var(--bg) center/cover no-repeat;filter:blur(14px) saturate(1.2);opacity:.85}
+.nb-o .nb-im img{position:absolute;inset:0;width:100%;height:100%;z-index:1;object-fit:contain;object-position:50% 50%}
+.gal,.gal-all{display:block;columns:2;column-gap:12px}
+.gal .tile{break-inside:avoid;margin:0 0 12px}
+@media (min-width:700px){.gal,.gal-all{columns:3}}
+@media (min-width:1000px){.gal-all{columns:4}}
+.c2 .nb-im{aspect-ratio:1}
+
+/* page copy for search engines and readers */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.seo-copy{max-width:760px;margin:0 auto;padding:36px 20px 8px}
+.seo-copy h2{margin-bottom:14px}.seo-copy h3{text-align:center;margin:26px 0 12px;font:600 1.3rem "Cormorant Garamond",Georgia,serif}
+.seo-copy p{line-height:1.75;margin:0 0 14px}
+.seo-copy details{border:1px solid rgba(181,68,106,.35);border-radius:14px;padding:12px 16px;margin:10px 0}
+.seo-copy summary{cursor:pointer;font-weight:600;line-height:1.4}.seo-copy details[open] summary{margin-bottom:8px}.seo-copy details p{margin:0}
