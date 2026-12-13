@@ -146,6 +146,7 @@ function tile(g,i){var d=document.createElement("div"),lash=g.cat!=="nails",ic=l
  d.className="tile v"+(i%4)+(g.pic?" pic pic-"+g.pic:"")+(g.src?" hasimg":"");
  d.setAttribute("role","button");d.setAttribute("tabindex","0");d.setAttribute("aria-label","Open "+(lash?"lashes":"nails")+" picture");
  d.innerHTML=(g.src?(g.video?'<video src="'+g.src+'" autoplay muted loop playsinline preload="metadata"></video>':'<img src="'+g.src+'" alt="'+(g.cat==="lashes"?"Cluster lashes":"Custom nails")+' by DeeBeauty, Ojo, Lagos" loading="lazy"'+(g.pos?' style="object-position:'+g.pos+'"':'')+'>'):(g.pic?'':'<span class="ph-ic">'+ic+'</span>'))+'<span class="tg">'+ic+(lash?"Lashes":"Nails")+'</span>';
+ var gi=d.querySelector("img");if(gi){var fit=function(){if(gi.naturalWidth){var r=gi.naturalWidth/gi.naturalHeight;d.style.aspectRatio=Math.max(.55,Math.min(1.4,r)).toFixed(3)}};if(gi.complete)fit();else gi.addEventListener("load",fit)}
  d.addEventListener("click",function(){var media=d.querySelector("img,video"),src=g.src||(media&&media.currentSrc)||"";if(!src&&g.pic){var bg=getComputedStyle(d,"::before").backgroundImage;var m=bg.match(/^url\(["']?(.*?)["']?\)$/);if(m)src=m[1]}
   if(!src&&g.pic){var css=getComputedStyle(document.documentElement).getPropertyValue(g.pic==="lash"?"--img-lash":"--img-nails");var m=css.match(/url\(["']?(.*?)["']?\)/);if(m)src=m[1]}
   openGalleryImage(src,g.video?"video":"image","DeeBeauty · "+(lash?"Lashes":"Nails"));});
@@ -772,7 +773,7 @@ function showPending(ref){
  function mk(n,title,cls,list,svgs,pick){var d=document.createElement("div");d.className="nb-step";d.innerHTML='<h3 class="nb-h"><i>'+n+'</i><span>'+title+'</span></h3><div class="nb-g '+cls+'"></div>';box.appendChild(d);steps.push(d);
   var g=d.querySelector(".nb-g"),bs=[];
   list.forEach(function(o,i){var b=document.createElement("button");b.type="button";b.className="nb-o";b.setAttribute("aria-pressed","false");
-   b.innerHTML='<span class="nb-im">'+(o.img?'<img src="'+o.img+'" alt="'+o.n+'" loading="lazy">':sv(svgs[i]))+'</span><b>'+o.n+'</b><small></small>';
+   b.innerHTML='<span class="nb-im"'+(o.img?' style="--bg:url(\''+o.img+'\')"':'')+'>'+(o.img?'<img src="'+o.img+'" alt="'+o.n+'" loading="lazy">':sv(svgs[i]))+'</span><b>'+o.n+'</b><small></small>';
    b.onclick=function(){if(b.getAttribute("data-na")){warn("nails","shortna");return}bs.forEach(function(x){x.setAttribute("aria-pressed",x===b)});pick(i);time=null;render();update()};g.appendChild(b);bs.push(b)});
   gs.push(bs);return d}
  mk(1,"Gel or acrylic?","c2",N.types,TP,function(i){st.t=i});
