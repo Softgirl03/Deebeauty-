@@ -596,7 +596,7 @@ function vBlocks(){var m=$("main"),opts='<option value="">Whole day</option>';
 
 /* gallery */
 function vGallery(){var m=$("main");
- m.innerHTML='<h2>Gallery</h2><div class="card"><div class="g"><label>Category<select id="gc"><option value="nails">Nails</option><option value="lashes">Lashes</option></select></label><label>Photos or videos<input id="gf" type="file" accept="image/*,video/*" multiple></label><button id="gu">Upload</button></div><p class="mute" id="gm">Photos up to 10 MB, videos up to 50 MB.</p></div><div id="gl" class="gal"></div>';
+ m.innerHTML='<h2>Gallery</h2><div class="card"><div class="g"><label>Category<select id="gc"><option value="nails">Nails</option><option value="lashes">Lashes</option></select></label><label>Photos or videos<input id="gf" type="file" accept="image/*,video/*" multiple></label><button id="gu">Upload</button></div><p class="mute" id="gm">Photos up to 10 MB, videos up to 50 MB.</p></div><div id="gl" class="gal"></div><h3 style="margin:26px 0 4px">Photos built into the site</h3><p class="mute" style="margin:0 0 12px">These came with your website. Hide any you don’t want, or choose which ones show on the home page. Press Save changes when you’re done.</p><div id="gb" class="gal"></div>'+saveBar();bindSave();baseGallery();
  $("gu").onclick=async function(){var fs=[].slice.call($("gf").files);if(!fs.length){say("Choose files first",1);return}
   var b=this,ok=0;b.disabled=true;
   for(var i=0;i<fs.length;i++){var f=fs[i],vid=/^video\//.test(f.type);
@@ -618,6 +618,13 @@ function vGallery(){var m=$("main");
    var path=b.dataset.u.split("/gallery/").pop();
    SB.storage.from("gallery").remove([path]).then(function(){return SB.from("gallery").delete().eq("id",b.dataset.x)}).then(function(){vGallery()})}})})}
 
+var BASEG=[["/images/site-23.jpg", "lashes", true], ["/images/site-24.jpg", "lashes", true], ["/images/site-25.jpg", "nails", true], ["/images/site-26.jpg", "lashes", true], ["/images/site-27.jpg", "nails", true], ["/images/site-28.jpg", "lashes", false], ["/images/site-29.jpg", "nails", true], ["/images/site-30.jpg", "lashes", false], ["/images/site-31.jpg", "nails", false], ["/images/site-32.jpg", "lashes", false], ["/images/site-33.jpg", "nails", false], ["/images/site-34.jpg", "lashes", false], ["/images/site-35.jpg", "nails", false], ["/images/site-36.jpg", "lashes", false], ["/images/site-37.jpg", "nails", false], ["/images/site-38.jpg", "lashes", false], ["/images/site-39.jpg", "lashes", false], ["/images/site-40.jpg", "lashes", false], ["/images/site-41.jpg", "lashes", false], ["/images/site-42.jpg", "nails", false], ["/images/site-43.jpg", "nails", false]];
+function baseGallery(){cfg.galleryBase=cfg.galleryBase||{};
+ function draw(){$("gb").innerHTML=BASEG.map(function(g,i){var o=cfg.galleryBase[g[0]]||{},hid=!!o.hide,best=o.best!=null?!!o.best:g[2];
+  return'<div class="gt"><img src="'+esc(g[0])+'" alt="" loading="lazy" style="'+(hid?"opacity:.3":"")+'"><div class="tb"><span>'+g[1]+(hid?" · hidden":"")+'</span>'+(hid?"":'<button class="sm" data-bb="'+i+'">'+(best?"★ Home":"☆ Home")+'</button>')+'<button class="sm'+(hid?"":" red")+'" data-bh="'+i+'">'+(hid?"Show":"Hide")+'</button></div></div>'}).join("");
+  [].forEach.call($("gb").querySelectorAll("[data-bb]"),function(b){b.onclick=function(){var g=BASEG[+b.dataset.bb],o=cfg.galleryBase[g[0]]=cfg.galleryBase[g[0]]||{},cur=o.best!=null?!!o.best:g[2];o.best=!cur;draw()}});
+  [].forEach.call($("gb").querySelectorAll("[data-bh]"),function(b){b.onclick=function(){var g=BASEG[+b.dataset.bh],o=cfg.galleryBase[g[0]]=cfg.galleryBase[g[0]]||{};o.hide=!o.hide;draw()}})}
+ draw()}
 /* visitors */
 function demoVisits(n){var days=[],tv=0,tn=0,i,v;for(i=n-1;i>=0;i--){var dt=new Date(Date.now()+3600e3-i*864e5),dw=dt.getUTCDay();v=14+((i*7)%9)+(dw===5||dw===6?9:0)+(i===0?-4:0);tv+=v;tn+=Math.round(v*1.2);days.push({d:dt.toISOString().slice(0,10),visitors:v,visits:Math.round(v*1.2)})}
  return{days:days,totals:{visitors:tv,visits:tn,returning:Math.round(tv*.22),booked:Math.round(tv*.045)},today:{visitors:days[days.length-1].visitors,visits:days[days.length-1].visits},
